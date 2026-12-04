@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="../auth-guard.js"></script>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<script src="../confidentialite.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Shark · Ninja — Manuels de réparation et pièces · Fnac Darty</title>
+<script data-goatcounter="https://hub-drive-fnac.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  /* Charte SharkNinja (indicative) : noir et blanc, une seule couleur d'accent */
+  :root{
+    --noir:#141415; --texte:#333333; --blanc:#FFFFFF; --gris:#F7F7F7; --line:#E4E4E6; --muted:#6E6E73;
+    --accent:#D85827; --accent-bg:#FCEEE8; --fnac:#D4151B;
+    --titre:"Arial Black",Arial,sans-serif; --sous:Montserrat,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  [hidden]{display:none !important;}
+  body{font-family:Arial,"Segoe UI",sans-serif;background:var(--blanc);color:var(--texte);min-height:100vh;line-height:1.45;}
+  a{color:inherit;text-decoration:none;}
+  button,input,select{font-family:inherit;}
+
+  .hubbar{background:var(--fnac);padding:12px 22px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20;}
+  .hubbar img{height:38px;background:#fff;padding:5px 9px;border-radius:6px;}
+  .hubbar .txt{color:#fff;font-weight:700;font-size:15px;}
+
+  .hero{background:var(--noir);color:#fff;padding:32px 20px 0;text-align:center;}
+  .hero .logo{display:inline-block;background:#fff;border-radius:10px;padding:14px 24px;margin-bottom:16px;}
+  .hero .logo img{display:block;height:46px;width:auto;max-width:70vw;}
+  .hero h1{font-family:var(--titre);font-size:1.55rem;margin-bottom:6px;}
+  .hero p{color:#cfcfd2;font-size:.9rem;}
+  .searchwrap{max-width:680px;margin:18px auto 0;position:relative;}
+  .searchwrap input{width:100%;padding:15px 18px;font-size:16px;border:3px solid transparent;border-radius:12px;outline:none;color:var(--noir);}
+  .searchwrap input:focus{border-color:var(--accent);}
+  .tabs{display:flex;justify-content:center;gap:6px;margin-top:22px;flex-wrap:wrap;}
+  .tab{border:0;background:#2a2a2c;color:#fff;font-family:var(--sous);font-weight:700;font-size:.9rem;padding:12px 22px;border-radius:10px 10px 0 0;cursor:pointer;}
+  .tab.on{background:#fff;color:var(--noir);box-shadow:inset 0 4px 0 var(--accent);}
+
+  main{max-width:1120px;margin:0 auto;padding:20px clamp(12px,3vw,28px) 60px;}
+  .sync{display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:var(--gris);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:12px 16px;margin-bottom:16px;}
+  .sync .main{flex:1;min-width:220px;}
+  .sync .t{font-weight:700;font-size:.92rem;}
+  .sync .f{font-size:.76rem;color:var(--muted);margin-top:2px;}
+  .sync .stats{display:flex;gap:20px;}
+  .sync .num{font-family:var(--titre);font-size:1.2rem;color:var(--noir);text-align:center;line-height:1.1;}
+  .sync .lbl{font-size:.66rem;text-transform:uppercase;color:var(--muted);text-align:center;}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;}
+
+  .btn{display:inline-block;border:1.5px solid var(--noir);background:#fff;color:var(--noir);font-family:var(--sous);font-weight:600;font-size:.78rem;padding:7px 13px;border-radius:20px;cursor:pointer;white-space:nowrap;}
+  .btn:hover{background:var(--noir);color:#fff;}
+  .btn.pri{background:var(--noir);color:#fff;}
+  .btn.pri:hover{background:var(--accent);border-color:var(--accent);}
+
+  .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;}
+  .flt{border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 12px;font-size:.84rem;color:var(--noir);max-width:100%;}
+  .flt:focus{outline:2px solid var(--accent);}
+  .tools label.chk{font-size:.82rem;cursor:pointer;}
+  .count{margin-left:auto;font-size:.82rem;color:var(--muted);}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;}
+  .card{border:1px solid var(--line);border-top:4px solid var(--noir);border-radius:12px;padding:14px 16px;background:#fff;display:flex;flex-direction:column;gap:10px;}
+  .card h3{font-family:var(--titre);font-size:1.05rem;color:var(--noir);}
+  .card .sub{font-size:.76rem;color:var(--muted);}
+  .nofr{display:inline-block;background:var(--accent-bg);color:#9c3a12;border-radius:6px;padding:1px 8px;font-size:.72rem;font-weight:700;margin-left:6px;}
+  .langs{display:flex;flex-wrap:wrap;gap:6px;}
+  .lg{border:1px solid var(--line);background:var(--gris);border-radius:7px;padding:5px 9px;font-size:.76rem;font-weight:700;color:var(--noir);}
+  .lg:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .lg.fr{background:var(--noir);border-color:var(--noir);color:#fff;}
+  .lg.sel{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .card .acts{margin-top:auto;padding-top:4px;}
+
+  h2.sec{font-family:var(--titre);font-size:1rem;color:var(--noir);margin:22px 0 10px;}
+  .row{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px;}
+  .row:hover{border-color:var(--accent);}
+
+  .appbox{position:relative;flex:1 1 260px;max-width:360px;}
+  .appbox input{width:100%;}
+  .sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:280px;overflow:auto;z-index:15;}
+  .sugg button{display:flex;justify-content:space-between;width:100%;border:0;background:#fff;padding:8px 12px;font-size:.84rem;cursor:pointer;text-align:left;}
+  .sugg button:hover,.sugg button.act{background:var(--accent-bg);}
+  .sugg small{color:var(--muted);}
+  .appsel{background:var(--gris);border:1px solid var(--line);border-left:5px solid var(--noir);border-radius:12px;padding:12px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px;}
+  .appsel .nm{font-family:var(--titre);font-size:1.1rem;color:var(--noir);}
+  .appsel .v{font-size:.78rem;color:var(--muted);}
+
+  .tablewrap{border:1px solid var(--line);border-radius:12px;overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:.84rem;}
+  th{background:var(--noir);color:#fff;text-align:left;padding:10px 12px;font-family:var(--sous);font-size:.76rem;}
+  td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even){background:var(--gris);}
+  .sku{font-family:Consolas,monospace;font-weight:700;color:var(--noir);border:1px dashed transparent;background:none;cursor:copy;font-size:.86rem;padding:2px 4px;border-radius:5px;white-space:nowrap;}
+  .sku:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .comp{display:inline-block;border:1px solid var(--accent);color:#9c3a12;border-radius:6px;padding:0 6px;font-size:.72rem;font-weight:700;}
+  .ap{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 7px;margin:0 4px 4px 0;font-size:.74rem;cursor:pointer;}
+  .ap:hover{border-color:var(--accent);}
+  .ap.more{font-weight:700;color:var(--accent);}
+  .more-wrap{text-align:center;margin-top:12px;}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px;}
+  mark{background:#ffd9c8;color:inherit;border-radius:2px;}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--noir);color:#fff;padding:10px 18px;border-radius:20px;font-size:.84rem;z-index:40;}
+  footer{background:#000;color:#fff;text-align:center;padding:14px;font-size:.8rem;}
+  footer span{color:#EEA31E;font-weight:600;}
+  @media print{
+    .hubbar,.hero,.sync,.tools,.more-wrap,.acts,footer,#hub-confidentialite,.toast{display:none !important;}
+    th{color:#000;background:#eee;} main{padding:0;max-width:none;}
+  }
+</style>
+</head>
+<body>
+<a class="hubbar" href="../index.html" title="Retour au HUB Drive Constructeurs">
+  <img src="../IMAGES/FNAC%20DARTY.png" alt="Fnac Darty — Retour au HUB">
+  <span class="txt">← HUB Drive Constructeurs</span>
+</a>
+
+<div class="hero">
+  <div class="logo"><img src="logo_Shark_Ninja.svg" alt="Shark · Ninja"></div>
+  <h1>Manuels de réparation et pièces détachées</h1>
+  <p>Documents du SharePoint SAVVY et nomenclature « FNAC Parts »</p>
+  <div class="searchwrap"><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Rechercher"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="docs" role="tab">Manuels et documents</button>
+    <button class="tab" data-tab="bom" role="tab">Lecteur BOM (pièces)</button>
+  </div>
+</div>
+
+<main>
+  <!-- ===== Documents ===== -->
+  <section id="p-docs">
+    <div class="sync">
+      <div class="main">
+        <div class="t" id="dTitle">Chargement de shark_ninja.xlsx…</div>
+        <div class="f">Source : <b>shark_ninja.xlsx</b> (export SharePoint) · <span id="dDate">—</span></div>
+      </div>
+      <div class="stats">
+        <div><div class="num" id="stMod">–</div><div class="lbl">Modèles</div></div>
+        <div><div class="num" id="stDoc">–</div><div class="lbl">Documents</div></div>
+        <div><div class="num" id="stFr">–</div><div class="lbl">Avec FR</div></div>
+      </div>
+      <div class="acts">
+        <a class="btn" id="rootLink" target="_blank" rel="noopener">Dossier SharePoint</a>
+        <label class="btn">Charger un autre export<input id="pickDocs" type="file" accept=".xlsx,.xls" hidden></label>
+      </div>
+    </div>
+    <div class="tools">
+      <select id="fCat" class="flt" aria-label="Famille"></select>
+      <select id="fLang" class="flt" aria-label="Langue"></select>
+      <label class="chk"><input type="checkbox" id="fNoFr"> Seulement les modèles sans manuel français</label>
+      <span class="count" id="dCount"></span>
+    </div>
+    <div class="grid" id="cards"></div>
+    <div id="others"></div>
+  </section>
+
+  <!-- ===== BOM ===== -->
+  <section id="p-bom" hidden>
+    <div class="sync">
+      <div class="main">
+        <div class="t" id="bTitle">Chargement de FNAC Parts.xlsx…</div>
+        <div class="f">Source : <b>FNAC Parts.xlsx</b> (copie du SharePoint) · <span id="bDate">—</span></div>
+      </div>
+      <div class="stats">
+        <div><div class="num" id="stRef">–</div><div class="lbl">Références</div></div>
+        <div><div class="num" id="stApp">–</div><div class="lbl">Appareils</div></div>
+      </div>
+      <div class="acts">
+        <a class="btn" id="partsLink" target="_blank" rel="noopener">Ouvrir sur SharePoint</a>
+        <label class="btn">Charger un fichier à jour<input id="pickParts" type="file" accept=".xlsx,.xls" hidden></label>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="appbox">
+        <input id="app" class="flt" autocomplete="off" spellcheck="false" placeholder="Appareil (ex. IZ400EUT)" aria-label="Référence de l'appareil">
+        <div class="sugg" id="sugg" hidden></div>
+      </div>
+      <select id="fSub" class="flt" aria-label="Sous-catégorie"></select>
+      <select id="fKind" class="flt" aria-label="Type"></select>
+      <button class="btn" id="csv">Export CSV</button>
+      <button class="btn" id="print">Imprimer</button>
+      <span class="count" id="bCount"></span>
+    </div>
+    <div id="appsel"></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Référence pièce</th><th>Désignation</th><th>Sous-catégorie</th><th>Type</th><th>Appareils compatibles</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="more-wrap"><button class="btn" id="more" hidden>Afficher plus</button></div>
+  </section>
+</main>
+
+<footer>Espace interne <span>Fnac Darty</span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const DOCS_FILE  = "shark_ninja.xlsx";
+const PARTS_FILE = "FNAC%20Parts.xlsx";
+const SP        = "https://groupefnac.sharepoint.com/";
+const ROOTPATH  = "sites/SAVVY_FNACDARTY/Documents partages/Shark - Ninja";
+const LIB       = SP + "sites/SAVVY_FNACDARTY/Documents%20partages/Forms/AllItems.aspx";
+const PARTS_URL = SP + "sites/SAVVY_FNACDARTY/Documents%20partages/Shark%20-%20Ninja/FNAC%20Parts.xlsx?web=1";
+const LANGS = {FR:"Français",EN:"Anglais",DE:"Allemand",ES:"Espagnol",IT:"Italien",NL:"Néerlandais",PT:"Portugais",PL:"Polonais",
+  CS:"Tchèque",DA:"Danois",EL:"Grec",ET:"Estonien",HU:"Hongrois",NO:"Norvégien",RO:"Roumain",SL:"Slovène",SV:"Suédois",UK:"Ukrainien",
+  TP:"Version « TP »",VO:"Langue non précisée"};
+/* mots français -> mots anglais des désignations de FNAC Parts */
+const SYN = {filtre:["filter"],batterie:["battery"],chargeur:["charger"],brosse:["brush","roller"],rouleau:["roller","brush"],
+  bac:["cup","bin","tank"],poussiere:["dust"],tube:["wand","tube"],flexible:["hose","flex"],suceur:["nozzle","tool"],tete:["nozzle","head"],
+  carte:["board","pcb"],electronique:["electronic"],moteur:["motor"],station:["dock","base"],support:["dock","mount","holder","bracket"],
+  reservoir:["tank"],couvercle:["lid","cap","cover"],joint:["seal","gasket"],roue:["wheel"],ecran:["display","screen"],affichage:["display"],
+  poignee:["handle"],serpillere:["mop","pad"],corps:["body"],cordon:["cord"],cable:["cable","cord"],accessoire:["tool","accessory"],aspirateur:["vac"]};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const enc = p => p.split('/').map(encodeURIComponent).join('/');
+const S = {tab:'docs', q:'', docs:[], models:[], parts:[], apps:new Map(), app:'', variants:false, shown:100, open:new Set()};
+
+function tokens(){ return norm(S.q).split(/\s+/).filter(Boolean); }
+function alts(t){ const k=t.length>3?t.replace(/s$/,''):t; return [t].concat(SYN[k]||[]); }
+function match(hay,tk){ return tk.every(t=>alts(t).some(a=>hay.includes(a))); }
+function mark(text){
+  const words=tokens().flatMap(alts).filter(w=>w.length>1);
+  if(!words.length) return esc(text);
+  const re=new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','ig');
+  return String(text).split(re).map((p,i)=>i%2?'<mark>'+esc(p)+'</mark>':esc(p)).join('');
+}
+function toast(msg){ const d=document.createElement('div'); d.className='toast'; d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),1800); }
+function fmtDate(d){ return d instanceof Date && !isNaN(d) ? d.toLocaleDateString('fr-FR') : ''; }
+function options(sel,first,values,label){ sel.innerHTML='<option value="">'+esc(first)+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(label?label(v):v)+'</option>').join(''); }
+
+/* ===================== Documents ===================== */
+function folderUrl(path){ return LIB+'?id='+encodeURIComponent('/'+path); }
+function parseName(name){
+  const stem=name.replace(/\.[a-z0-9]+$/i,'').replace(/\s*\(\d+\)/g,'');
+  const m=stem.match(/[ _]v(\d+(?:[.\-]\d+)?)(?:[ _]+(.*))?$/i);
+  const version=m?m[1].replace('-','.'):'';
+  const rest=m?(m[2]||''):'';
+  let langs=rest.split(',').map(x=>x.trim()).filter(Boolean).map(x=>{ const c=x.split(/[-_]/)[0].toUpperCase(); return c==='ENG'?'EN':c; })
+    .filter(c=>LANGS[c]);
+  if(!langs.length) langs=['VO'];
+  return {version,langs};
+}
+function readDocs(wb){
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const head=rows[0].map(norm);
+  const col=n=>head.findIndex(h=>h.startsWith(n));
+  const cN=col('nom'), cM=col('modifie'), cT=col('type'), cP=col('chemin');
+  if(cN<0||cP<0) throw new Error('colonnes « Nom » et « Chemin d\'accès » introuvables');
+  const out=[];
+  rows.slice(1).forEach((r,i)=>{
+    const name=String(r[cN]).trim(); if(!name) return;
+    const path=String(r[cP]).trim().replace(/^\//,'');
+    const folder=norm(r[cT]).startsWith('dossier');
+    const cell=ws[XLSX.utils.encode_cell({r:i+1,c:cN})];
+    let url=cell&&cell.l&&/^https:\/\/groupefnac\.sharepoint\.com\//i.test(cell.l.Target)?cell.l.Target:'';
+    if(!url) url=folder?folderUrl(path+'/'+name):SP+enc(path+'/'+name);
+    if(!folder && !url.includes('?')) url+='?web=1';
+    const rel=path.slice(ROOTPATH.length).split('/').filter(Boolean);  /* [famille, dossier modèle, …] */
+    let date=r[cM]; if(typeof date==='number') date=new Date(Math.round((date-25569)*864e5));
+    out.push({name,path,folder,url,rel,date});
+  });
+  return out;
+}
+function buildModels(items){
+  const map=new Map(), others=[];
+  items.filter(d=>!d.folder).forEach(d=>{
+    if(d.rel.length<2){ if(!/^fnac parts\.xlsx$/i.test(d.name)) others.push(d); return; }
+    const key=d.rel[0]+'/'+d.rel[1];
+    let m=map.get(key);
+    if(!m){ const code=d.rel[1].replace(/\s*(translations?|tranlastions?)\s*$/i,'').trim();
+      m={cat:d.rel[0],code,path:ROOTPATH+'/'+d.rel[0]+'/'+d.rel[1],files:[]}; map.set(key,m); }
+    m.files.push(Object.assign(d,parseName(d.name)));
+  });
+  const order=c=>c==='FR'?'0':c==='EN'?'1':'2'+c;
+  const models=[...map.values()].sort((a,b)=>a.code.localeCompare(b.code,'fr',{numeric:true}));
+  models.forEach(m=>{ m.files.sort((a,b)=>order(a.langs[0]).localeCompare(order(b.langs[0]))||a.name.localeCompare(b.name));
+    m.hasFr=m.files.some(f=>f.langs.includes('FR')); });
+  return {models,others};
+}
+function loadDocs(buf,label){
+  const wb=XLSX.read(buf,{type:'array',cellDates:true});
+  S.docs=readDocs(wb);
+  const b=buildModels(S.docs); S.models=b.models; S.others=b.others;
+  const files=S.docs.filter(d=>!d.folder);
+  const last=files.reduce((a,d)=>d.date>a?d.date:a,new Date(0));
+  $('dTitle').textContent=label||'Documents chargés';
+  $('dDate').textContent=last.getTime()?'dernier document modifié le '+fmtDate(last):'';
+  $('stMod').textContent=S.models.length;
+  $('stDoc').textContent=files.filter(d=>/\.pdf$/i.test(d.name)).length;
+  $('stFr').textContent=S.models.filter(m=>m.hasFr).length;
+  options($('fCat'),'Famille : toutes',[...new Set(S.models.map(m=>m.cat))].sort());
+  options($('fLang'),'Langue : toutes',[...new Set(S.models.flatMap(m=>m.files.flatMap(f=>f.langs)))].sort((a,b)=>LANGS[a].localeCompare(LANGS[b])),c=>LANGS[c]);
+  renderDocs(); renderBom();
+}
+/* appareils de FNAC Parts correspondant à un modèle de manuel (IZ400EU -> IZ400EU, IZ400EUT, …) */
+const baseOf = code => String(code).toUpperCase().replace(/(EU|UK|DE)(T|TDB|TSB)$/,'$1');
+const variantsOf = code => [...S.apps.keys()].filter(a=>a.startsWith(baseOf(code))).sort();
+function partsFor(apps){ const set=new Set(apps); return S.parts.filter(p=>p.apps.some(a=>set.has(a))); }
+const chip = (f,l) => '<a class="lg'+(f.langs.includes('FR')?' fr':'')+(l&&f.langs.includes(l)?' sel':'')+'" target="_blank" rel="noopener" href="'+esc(f.url)+
+  '" title="'+esc(f.langs.map(c=>LANGS[c]).join(' + ')+' — '+f.name)+'">'+esc(f.langs.join(' + ').replace('VO','?'))+'</a>';
+
+function renderDocs(){
+  if(!S.docs.length) return;
+  const tk=tokens(), cat=$('fCat').value, lang=$('fLang').value, nofr=$('fNoFr').checked;
+  const list=S.models.filter(m=>(!cat||m.cat===cat)&&(!nofr||!m.hasFr)&&(!lang||m.files.some(f=>f.langs.includes(lang))))
+    .map(m=>{ const head=norm(m.code+' '+m.cat+' shark');
+      const files=match(head,tk)?m.files:m.files.filter(f=>match(head+' '+norm(f.name+' '+f.langs.map(c=>LANGS[c]).join(' ')),tk));
+      return {m,files}; }).filter(x=>x.files.length);
+  $('cards').innerHTML=list.map(({m,files})=>{
+    const main=m.files.find(f=>f.langs.includes(lang||'FR'))||m.files.find(f=>f.langs.includes('EN'));
+    const n=partsFor(variantsOf(m.code)).length;
+    const version=main&&main.version?' · v'+main.version:'';
+    return '<article class="card"><div><h3>'+mark(m.code)+(m.hasFr?'':'<span class="nofr">Pas de FR</span>')+'</h3>'+
+      '<div class="sub">'+esc(m.cat)+' · '+m.files.length+' manuel'+(m.files.length>1?'s':'')+'</div></div>'+
+      '<div class="langs">'+files.map(f=>chip(f,lang)).join('')+'</div><div class="acts">'+
+      (main?'<a class="btn pri" target="_blank" rel="noopener" href="'+esc(main.url)+'">Manuel '+esc(main.langs.includes(lang||'FR')?(lang||'FR'):'EN')+esc(version)+'</a>':'')+
+      (n?'<button class="btn" data-bom="'+esc(m.code)+'">Pièces ('+n+')</button>':'')+
+      '<a class="btn" target="_blank" rel="noopener" href="'+esc(folderUrl(m.path))+'">Dossier</a></div></article>';
+  }).join('') || '<div class="empty">Aucun modèle ne correspond. Essayez une référence plus courte (ex. IZ400).</div>';
+  const others=(S.others||[]).filter(d=>match(norm(d.name+' '+d.rel.join(' ')),tk));
+  $('others').innerHTML=others.length&&!cat&&!lang&&!nofr?'<h2 class="sec">Autres documents</h2>'+others.map(d=>
+    '<a class="row" target="_blank" rel="noopener" href="'+esc(d.url)+'"><span>'+mark(d.name)+'</span><span class="btn">Ouvrir</span></a>').join(''):'';
+  $('dCount').textContent=list.length+' modèle'+(list.length>1?'s':'');
+}
+
+/* ===================== BOM ===================== */
+function readParts(wb){
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+  const head=rows[0].map(h=>norm(h).trim());
+  const col=n=>head.indexOf(n);
+  const c={sku:col('sku'),des:col('part description'),sub:col('sub cat'),kind:col('parts or components'),apps:col('main unit skus')};
+  if(c.sku<0||c.des<0||c.apps<0) throw new Error('colonnes « SKU », « Part Description » et « Main unit SKUs » attendues');
+  return rows.slice(1).filter(r=>String(r[c.sku]).trim()).map(r=>{
+    /* on ne garde que ce qui ressemble à une référence (lettres + chiffres) */
+    const apps=[...new Set(String(r[c.apps]).toUpperCase().split(/[;,\s\/]+/).filter(a=>a.length>=4&&/[A-Z]/.test(a)&&/\d/.test(a)))];
+    const p={sku:String(r[c.sku]).trim(),des:String(r[c.des]).trim(),sub:String(r[c.sub]||'').trim(),kind:String(r[c.kind]||'').trim(),apps};
+    p.hay=norm([p.sku,p.des,p.sub,p.kind,apps.join(' ')].join(' '));
+    return p;
+  });
+}
+function loadParts(buf,label){
+  const wb=XLSX.read(buf,{type:'array'});
+  S.parts=readParts(wb);
+  S.apps=new Map(); S.parts.forEach(p=>p.apps.forEach(a=>S.apps.set(a,(S.apps.get(a)||0)+1)));
+  const d=wb.Props&&wb.Props.ModifiedDate?new Date(wb.Props.ModifiedDate):null;
+  $('bTitle').textContent=label||'Nomenclature chargée';
+  $('bDate').textContent=d?'enregistré le '+fmtDate(d):'';
+  $('stRef').textContent=S.parts.length; $('stApp').textContent=S.apps.size;
+  options($('fSub'),'Sous-catégorie : toutes',[...new Set(S.parts.map(p=>p.sub).filter(Boolean))].sort());
+  options($('fKind'),'Type : tous',[...new Set(S.parts.map(p=>p.kind).filter(Boolean))].sort());
+  renderBom(); renderDocs();
+}
+function selectedApps(){ return !S.app?null:S.variants?variantsOf(S.app):[S.app]; }
+function filtered(){
+  const tk=tokens(), sub=$('fSub').value, kind=$('fKind').value, sel=selectedApps();
+  const base=sel?partsFor(sel):S.parts;
+  return base.filter(p=>(!sub||p.sub===sub)&&(!kind||p.kind===kind)&&match(p.hay,tk))
+    .sort((a,b)=>a.des.localeCompare(b.des)||a.sku.localeCompare(b.sku));
+}
+function appCell(p){
+  const sel=new Set(selectedApps()||[]), tk=tokens();
+  const hit=a=>sel.has(a)||tk.some(t=>t.length>3&&norm(a).includes(t));
+  const sorted=p.apps.slice().sort((a,b)=>hit(b)-hit(a));
+  const open=S.open.has(p.sku), shown=open?sorted:sorted.slice(0,6);
+  return shown.map(a=>'<button class="ap" data-app="'+esc(a)+'">'+mark(a)+'</button>').join('')+
+    (sorted.length>6?'<button class="ap more" data-open="'+esc(p.sku)+'">'+(open?'réduire':'+'+(sorted.length-6))+'</button>':'');
+}
+function renderApp(){
+  if(!S.app){ $('appsel').innerHTML=''; return; }
+  const sel=selectedApps(), base=baseOf(S.app);
+  const others=variantsOf(S.app).filter(a=>a!==S.app);
+  const model=S.models.find(m=>S.app.startsWith(baseOf(m.code)));
+  $('appsel').innerHTML='<div class="appsel"><div class="nm">'+esc(S.variants?base+' et variantes':S.app)+'</div>'+
+    (S.variants?'<div class="v">Références incluses : '+esc(sel.join(', ')||'aucune')+'. Vérifiez la référence exacte sur la plaque signalétique avant de commander.</div>':'')+
+    (others.length||S.variants?'<label class="v"><input type="checkbox" id="variants"'+(S.variants?' checked':'')+'> Inclure les variantes commençant par '+esc(base)+'</label>':'')+
+    (model?'<div class="langs"><span class="v">Manuels '+esc(model.code)+' :</span>'+model.files.map(f=>chip(f)).join('')+'</div>':'<div class="v">Aucun manuel pour cet appareil dans l\'export documents.</div>')+
+    '<div><button class="btn" id="clearApp">Voir toutes les pièces</button></div></div>';
+}
+function renderBom(){
+  if(!S.parts.length) return;
+  const list=filtered();
+  renderApp();
+  $('rows').innerHTML=list.slice(0,S.shown).map(p=>'<tr><td><button class="sku" data-copy="'+esc(p.sku)+'" title="Copier la référence">'+mark(p.sku)+'</button></td>'+
+    '<td>'+mark(p.des)+'</td><td>'+esc(p.sub)+'</td><td>'+(p.kind==='Component'?'<span class="comp">Component</span>':esc(p.kind))+'</td><td>'+appCell(p)+'</td></tr>').join('')
+    || '<tr><td colspan="5" class="empty">Aucune pièce ne correspond. Les désignations sont en anglais (ex. filter, battery, wand).</td></tr>';
+  $('more').hidden=list.length<=S.shown;
+  $('bCount').textContent=list.length+' pièce'+(list.length>1?'s':'');
+}
+function setApp(a,variants){
+  S.app=a; S.variants=!!variants; S.shown=100; $('app').value=a; $('sugg').hidden=true; renderBom();
+}
+function suggest(){
+  const v=$('app').value.trim().toUpperCase();
+  const all=[...S.apps.keys()].filter(a=>a.includes(v)).sort((a,b)=>(b.startsWith(v)-a.startsWith(v))||a.localeCompare(b)).slice(0,60);
+  $('sugg').innerHTML=all.map(a=>'<button type="button" data-app="'+esc(a)+'"><span>'+esc(a)+'</span><small>'+S.apps.get(a)+' pièce'+(S.apps.get(a)>1?'s':'')+'</small></button>').join('')
+    || '<button type="button" disabled>Aucun appareil trouvé</button>';
+  $('sugg').hidden=false;
+}
+function exportCsv(){
+  const q=s=>'"'+String(s).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';
+  const lines=[['Référence pièce','Désignation','Sous-catégorie','Type','Appareils compatibles']]
+    .concat(filtered().map(p=>[p.sku,p.des,p.sub,p.kind,p.apps.join(' ')])).map(r=>r.map(q).join(';'));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download='pieces_'+(S.app||'SharkNinja')+'.csv'; a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ===================== Interface ===================== */
+function setTab(t){
+  S.tab=t;
+  document.querySelectorAll('.tab').forEach(b=>{ b.classList.toggle('on',b.dataset.tab===t); b.setAttribute('aria-selected',b.dataset.tab===t); });
+  $('p-docs').hidden=t!=='docs'; $('p-bom').hidden=t!=='bom';
+  $('q').placeholder=t==='docs'?'Modèle ou langue (ex. IZ400, IW3611 français)':'Référence, désignation ou appareil (ex. filtre, batterie, XPOD, IZ300)';
+}
+function setQuery(v){ S.q=v; S.shown=100; $('q').value=v; renderDocs(); renderBom(); }
+$('q').addEventListener('input',e=>setQuery(e.target.value));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ setQuery(''); setTab(b.dataset.tab); }));
+['fCat','fLang','fNoFr'].forEach(id=>$(id).addEventListener('change',renderDocs));
+['fSub','fKind'].forEach(id=>$(id).addEventListener('change',()=>{ S.shown=100; renderBom(); }));
+$('app').addEventListener('input',()=>{ if(!$('app').value.trim()&&S.app){ S.app=''; renderBom(); } suggest(); });
+$('app').addEventListener('focus',suggest);
+$('app').addEventListener('keydown',e=>{
+  if(e.key==='Escape') $('sugg').hidden=true;
+  if(e.key==='Enter'){ const v=$('app').value.trim().toUpperCase();
+    const first=$('sugg').querySelector('[data-app]');
+    if(S.apps.has(v)) setApp(v); else if(first) setApp(first.dataset.app); }
+});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-app],[data-bom],[data-open],[data-copy],#clearApp,#more');
+  if(!e.target.closest('.appbox')) $('sugg').hidden=true;
+  if(!t) return;
+  if(t.dataset.app){ if(!t.closest('#sugg')) setQuery(''); setApp(t.dataset.app); }
+  else if(t.dataset.bom){ setQuery(''); $('fSub').value=''; $('fKind').value=''; setTab('bom'); setApp(baseOf(t.dataset.bom),true); window.scrollTo(0,0); }
+  else if(t.dataset.open){ S.open.has(t.dataset.open)?S.open.delete(t.dataset.open):S.open.add(t.dataset.open); renderBom(); }
+  else if(t.dataset.copy){ if(navigator.clipboard) navigator.clipboard.writeText(t.dataset.copy).then(()=>toast('Référence copiée : '+t.dataset.copy)).catch(()=>{}); }
+  else if(t.id==='clearApp') setApp('');
+  else if(t.id==='more'){ S.shown+=200; renderBom(); }
+});
+document.addEventListener('change',e=>{ if(e.target.id==='variants'){ S.variants=e.target.checked; S.shown=100; renderBom(); } });
+$('csv').addEventListener('click',exportCsv);
+$('print').addEventListener('click',()=>{ const n=S.shown; S.shown=1e6; renderBom(); window.print(); S.shown=n; renderBom(); });
+
+function bindPick(id,loader,titleId){
+  $(id).addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return;
+    f.arrayBuffer().then(b=>loader(new Uint8Array(b),'Aperçu de « '+f.name+' » (sur ce poste uniquement)'))
+      .catch(err=>{ $(titleId).textContent='Fichier illisible : '+err.message; }); e.target.value=''; });
+}
+bindPick('pickDocs',loadDocs,'dTitle'); bindPick('pickParts',loadParts,'bTitle');
+$('rootLink').href=folderUrl(ROOTPATH); $('partsLink').href=PARTS_URL;
+
+function fetchXlsx(url,loader,titleId){
+  return fetch(url,{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.arrayBuffer(); })
+    .then(b=>loader(new Uint8Array(b)))
+    .catch(err=>{ $(titleId).textContent='Lecture automatique impossible ('+err.message+') — utilisez le bouton de chargement à droite.'; });
+}
+const P=new URLSearchParams(location.search);
+setTab(P.get('onglet')==='bom'||P.get('app')?'bom':'docs');
+if(P.get('q')){ S.q=P.get('q'); $('q').value=S.q; }
+Promise.all([fetchXlsx(DOCS_FILE,loadDocs,'dTitle'), fetchXlsx(PARTS_FILE,loadParts,'bTitle')])
+  .then(()=>{ if(P.get('app')) setApp(P.get('app').toUpperCase()); });
+</script>
+</body>
+</html>

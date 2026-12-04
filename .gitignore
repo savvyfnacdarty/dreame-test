@@ -1,4 +1,6 @@
 *.tmp
+# enregistrements d'ecran : restent sur le PC
+ScreenRecording_*
 ~$*
 .DS_Store
 

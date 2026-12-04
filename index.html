@@ -151,6 +151,8 @@
     opacity:.75;
   }
   .tile .badge{
+    background:none;
+    padding:0;
     font-size:.72rem;
     color:var(--gris);
     font-weight:500;
@@ -210,10 +212,14 @@
     { nom:"NARWAL",    logo:"IMAGES/NARWAL.png",    url:"Narwal/narwal_faq.html",   couleur:"#000000" },
     { nom:"ROBOROCK",  logo:"IMAGES/ROBOROCK.png",  url:"roborock.html",  couleur:"#EA0029" },
     { nom:"TINECO",    logo:"IMAGES/TINECO.png",    url:"tineco.html",    couleur:"#00327D" },
+    { nom:"SHARK · NINJA", logo:"Shark_Ninja/logo_Shark_Ninja.svg", url:"Shark_Ninja/shark_ninja.html", couleur:"#141415", beta:true },
   ];
 
   const grid = document.getElementById("grid");
-  marques.forEach(m => {
+  // Les tuiles "beta:true" ne s'affichent que sur le site de test (dreame-test) et en local
+  const estBeta = location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+    || /dreame-test/i.test(location.hostname + location.pathname);
+  marques.filter(m => !m.beta || estBeta).forEach(m => {
     const actif = m.url && m.url !== "#";
     const externe = /^https?:/i.test(m.url);
     const a = document.createElement("a");
@@ -229,6 +235,7 @@
       ${m.icones ? `<div class="icones">${m.icones.map(i => `<div class="ico" title="${i.t}">${i.e}</div>`).join("")}</div>` : ""}
       ${m.fns ? `<div class="fns">${m.fns.map(f => `<span class="fn" role="link" tabindex="0" data-u="${f.u}">${f.t}</span>`).join("")}</div>` : ""}
       ${actif ? "" : '<span class="badge">Lien à venir</span>'}
+      ${m.beta ? '<span class="badge">Version bêta</span>' : ""}
     `;
     if (!actif) a.addEventListener("click", e => e.preventDefault());
     a.querySelectorAll(".fn").forEach(b => {
