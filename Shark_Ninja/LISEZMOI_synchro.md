@@ -16,3 +16,6 @@ c'est la copie placée ici qui est affichée.
 
 Nouveaux manuels : ranger dans `Shark - Ninja/<famille>/<MODÈLE> Translations/`,
 avec un nom de la forme `... v1-0_fr-FR.pdf`.
+
+Photos des pièces : affichées depuis sharkninja.fr d'après la référence (rien n'est copié ici).
+Désignations en français : `designations_fr.js` (ajouter une ligne pour une nouvelle désignation ; sinon l'anglais s'affiche).

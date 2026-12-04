@@ -87,6 +87,15 @@
   tbody tr:nth-child(even){background:var(--gris);}
   .sku{font-family:Consolas,monospace;font-weight:700;color:var(--noir);border:1px dashed transparent;background:none;cursor:copy;font-size:.86rem;padding:2px 4px;border-radius:5px;white-space:nowrap;}
   .sku:hover{border-color:var(--accent);background:var(--accent-bg);}
+  .fr-des{color:#1F5FBF;font-weight:700;}
+  .en-des{display:block;color:var(--muted);font-size:.72rem;margin-top:2px;}
+  td.ph{width:92px;}
+  .thumb{display:block;width:72px;height:72px;border:1px solid var(--line);border-radius:8px;background:#f6f6f6;padding:2px;cursor:zoom-in;}
+  .thumb img{width:100%;height:100%;object-fit:contain;display:block;}
+  .nophoto{display:flex;width:72px;height:72px;align-items:center;justify-content:center;text-align:center;border:1px dashed var(--line);border-radius:8px;font-size:.66rem;color:var(--muted);}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out;}
+  .lightbox figure{background:#fff;border-radius:12px;padding:16px;max-width:620px;width:100%;text-align:center;}
+  .lightbox img{max-width:100%;max-height:70vh;object-fit:contain;}
   .comp{display:inline-block;border:1px solid var(--accent);color:#9c3a12;border-radius:6px;padding:0 6px;font-size:.72rem;font-weight:700;}
   .ap{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 7px;margin:0 4px 4px 0;font-size:.74rem;cursor:pointer;}
   .ap:hover{border-color:var(--accent);}
@@ -141,12 +150,12 @@
     </div>
     <div id="appsel"></div>
     <div class="tablewrap"><table>
-      <thead><tr><th>Référence pièce</th><th>Désignation</th><th>Sous-catégorie</th><th>Type</th><th>Appareils compatibles</th></tr></thead>
+      <thead><tr><th>Photo</th><th>Référence pièce</th><th>Désignation</th><th>Sous-catégorie</th><th>Type</th><th>Appareils compatibles</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
     <div class="more-wrap"><button class="btn" id="more" hidden>Afficher plus</button></div>
   </section>
-  <div class="empty" id="none" hidden>Aucun résultat. Essayez une référence plus courte (ex. IZ400). Les désignations de pièces sont en anglais.</div>
+  <div class="empty" id="none" hidden>Aucun résultat. Essayez une référence plus courte (ex. IZ400). Cherchez une désignation en français ou en anglais.</div>
 
   <!-- ===== Sources ===== -->
   <div class="sync src">
@@ -182,6 +191,7 @@
 
 <footer>Espace interne <span>Fnac Darty</span></footer>
 
+<script src="designations_fr.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const DOCS_FILE  = "shark_ninja.xlsx";
@@ -199,6 +209,30 @@ const SYN = {filtre:["filter"],batterie:["battery"],chargeur:["charger"],brosse:
   carte:["board","pcb"],electronique:["electronic"],moteur:["motor"],station:["dock","base"],support:["dock","mount","holder","bracket"],
   reservoir:["tank"],couvercle:["lid","cap","cover"],joint:["seal","gasket"],roue:["wheel"],ecran:["display","screen"],affichage:["display"],
   poignee:["handle"],serpillere:["mop","pad"],corps:["body"],cordon:["cord"],cable:["cable","cord"],accessoire:["tool","accessory"],aspirateur:["vac"]};
+
+/* Photos : affichées depuis le serveur SharkNinja d'après la référence (rien n'est copié dans le hub) */
+const PHOTO = 'https://assets.sharkninja.com/image/list/fn_select:jq:first%28.%5B%5D%7Cif%20has%28%22metadata%22%29%20then%20select%28any%28.metadata%5B%5D%3B%20.external_id%20%3D%3D%20%22sfcc-is-main%22%20and%20.value.value%20%3D%3D%20%22True%22%29%29%20else%20empty%20end%29/f_auto,q_auto,dpr_auto/w_360,h_360,e_make_transparent/b_rgb:f6f6f6/';
+const photoUrl = (sku,suffix) => PHOTO+encodeURIComponent(sku)+(suffix||'')+'.json';
+const NOPHOTO = new Set();
+/* le site range certaines photos sous « SKU », d'autres sous « SKU-fr-FR » */
+function photoError(img){
+  const sku=img.dataset.sku;
+  if(!img.dataset.retry){ img.dataset.retry='1'; img.src=photoUrl(sku,'-fr-FR'); return; }
+  NOPHOTO.add(sku);
+  img.closest('.thumb').outerHTML='<span class="nophoto">pas de photo</span>';
+}
+const photoCell = p => NOPHOTO.has(p.sku) ? '<span class="nophoto">pas de photo</span>' :
+  '<button type="button" class="thumb" data-photo="'+esc(p.sku)+'" title="Agrandir"><img loading="lazy" referrerpolicy="no-referrer" alt="" data-sku="'+esc(p.sku)+'" src="'+esc(photoUrl(p.sku))+'" onerror="photoError(this)"></button>';
+const frName = des => (typeof DESIGNATIONS_FR!=='undefined' && DESIGNATIONS_FR[String(des).replace(/\u200b/g,'').trim().split(/\s+/).join(' ').toUpperCase()]) || '';
+function lightbox(btn){
+  const img=btn.querySelector('img'), p=S.parts.find(x=>x.sku===btn.dataset.photo);
+  const box=document.createElement('div'); box.className='lightbox';
+  box.innerHTML='<figure><img referrerpolicy="no-referrer" alt="" src="'+esc(img.src)+'"><figcaption><b>'+esc(p.sku)+'</b><br><span class="fr-des">'+esc(p.fr||p.des)+'</span><span class="en-des">'+esc(p.des)+' — photo : sharkninja.fr</span></figcaption></figure>';
+  const close=()=>{ box.remove(); document.removeEventListener('keydown',key); };
+  const key=e=>{ if(e.key==='Escape') close(); };
+  box.addEventListener('click',close); document.addEventListener('keydown',key);
+  document.body.appendChild(box);
+}
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -347,7 +381,8 @@ function readParts(wb){
     /* on ne garde que ce qui ressemble à une référence (lettres + chiffres) */
     const apps=[...new Set(String(r[c.apps]).toUpperCase().split(/[;,\s\/]+/).filter(a=>a.length>=4&&/[A-Z]/.test(a)&&/\d/.test(a)))];
     const p={sku:String(r[c.sku]).trim(),des:String(r[c.des]).trim(),sub:String(r[c.sub]||'').trim(),kind:String(r[c.kind]||'').trim(),apps};
-    p.hay=norm([p.sku,p.des,p.sub,p.kind,apps.join(' ')].join(' '));
+    p.fr=frName(p.des);
+    p.hay=norm([p.sku,p.des,p.fr,p.sub,p.kind,apps.join(' ')].join(' '));
     return p;
   });
 }
@@ -367,7 +402,7 @@ function filtered(Q){
   const sub=$('fSub').value, kind=$('fKind').value;
   const base=Q.refs.length?partsFor(selectedApps(Q.refs)):S.parts;
   return base.filter(p=>(!sub||p.sub===sub)&&(!kind||p.kind===kind)&&match(p.hay,Q.parts))
-    .sort((a,b)=>a.des.localeCompare(b.des)||a.sku.localeCompare(b.sku));
+    .sort((a,b)=>(a.fr||a.des).localeCompare(b.fr||b.des,'fr')||a.sku.localeCompare(b.sku));
 }
 function appCell(p,Q){
   const sel=new Set(Q.refs.length?selectedApps(Q.refs):[]);
@@ -391,9 +426,9 @@ function renderBom(Q){
   if(!S.parts.length||!Q.all.length) return 0;
   const list=filtered(Q);
   renderApp(Q);
-  $('rows').innerHTML=list.slice(0,S.shown).map(p=>'<tr><td><button class="sku" data-copy="'+esc(p.sku)+'" title="Copier la référence">'+mark(p.sku)+'</button></td>'+
-    '<td>'+mark(p.des)+'</td><td>'+esc(p.sub)+'</td><td>'+(p.kind==='Component'?'<span class="comp">Component</span>':esc(p.kind))+'</td><td>'+appCell(p,Q)+'</td></tr>').join('')
-    || '<tr><td colspan="5" class="empty">Aucune pièce.</td></tr>';
+  $('rows').innerHTML=list.slice(0,S.shown).map(p=>'<tr><td class="ph">'+photoCell(p)+'</td><td><button class="sku" data-copy="'+esc(p.sku)+'" title="Copier la référence">'+mark(p.sku)+'</button></td>'+
+    '<td>'+(p.fr?'<span class="fr-des">'+mark(p.fr)+'</span><span class="en-des">'+mark(p.des)+'</span>':mark(p.des))+'</td><td>'+esc(p.sub)+'</td><td>'+(p.kind==='Component'?'<span class="comp">Component</span>':esc(p.kind))+'</td><td>'+appCell(p,Q)+'</td></tr>').join('')
+    || '<tr><td colspan="6" class="empty">Aucune pièce.</td></tr>';
   $('more').hidden=list.length<=S.shown;
   $('bCount').textContent=list.length+' pièce'+(list.length>1?'s':'');
   return list.length;
@@ -412,8 +447,8 @@ function fillRefs(){
 function exportCsv(){
   const Q=query();
   const q=s=>'"'+String(s).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';
-  const lines=[['Référence pièce','Désignation','Sous-catégorie','Type','Appareils compatibles']]
-    .concat(filtered(Q).map(p=>[p.sku,p.des,p.sub,p.kind,p.apps.join(' ')])).map(r=>r.map(q).join(';'));
+  const lines=[['Référence pièce','Désignation (français)','Désignation constructeur','Sous-catégorie','Type','Appareils compatibles']]
+    .concat(filtered(Q).map(p=>[p.sku,p.fr,p.des,p.sub,p.kind,p.apps.join(' ')])).map(r=>r.map(q).join(';'));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
   a.download='pieces_'+(Q.refs.join('_')||'SharkNinja')+'.csv'; a.click(); URL.revokeObjectURL(a.href);
@@ -424,16 +459,18 @@ function setQuery(v){ S.q=v; S.shown=100; S.exact=false; $('q').value=v; render(
 $('q').addEventListener('input',e=>setQuery(e.target.value));
 ['fCat','fLang','fSub','fKind'].forEach(id=>$(id).addEventListener('change',()=>{ S.shown=100; render(); }));
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-ref],[data-open],[data-copy],#more');
+  const t=e.target.closest('[data-ref],[data-open],[data-copy],[data-photo],#more');
   if(!t) return;
-  if(t.dataset.ref){ $('fSub').value=''; $('fKind').value=''; setQuery(t.dataset.ref); window.scrollTo(0,0); }
+  if(t.dataset.photo){ lightbox(t); }
+  else if(t.dataset.ref){ $('fSub').value=''; $('fKind').value=''; setQuery(t.dataset.ref); window.scrollTo(0,0); }
   else if(t.dataset.open){ S.open.has(t.dataset.open)?S.open.delete(t.dataset.open):S.open.add(t.dataset.open); render(); }
   else if(t.dataset.copy){ if(navigator.clipboard) navigator.clipboard.writeText(t.dataset.copy).then(()=>toast('Référence copiée : '+t.dataset.copy)).catch(()=>{}); }
   else if(t.id==='more'){ S.shown+=200; render(); }
 });
 document.addEventListener('change',e=>{ if(e.target.id==='exact'){ S.exact=e.target.checked; S.shown=100; render(); } });
 $('csv').addEventListener('click',exportCsv);
-$('print').addEventListener('click',()=>{ const n=S.shown; S.shown=1e6; render(); window.print(); S.shown=n; render(); });
+$('print').addEventListener('click',()=>{ const n=S.shown; S.shown=1e6; render(); const imgs=[...document.querySelectorAll('#rows img')]; imgs.forEach(i=>i.loading='eager');
+  Promise.race([Promise.all(imgs.map(i=>i.decode().catch(()=>{}))), new Promise(r=>setTimeout(r,4000))]).then(()=>{ window.print(); S.shown=n; render(); }); });
 
 function bindPick(id,loader,titleId){
   $(id).addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return;
