@@ -8,7 +8,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>Shark · Ninja — Manuels de réparation et pièces · Fnac Darty</title>
+<title>Shark · Ninja — Manuels, pièces et FAQ · Fnac Darty</title>
 <script data-goatcounter="https://hub-drive-fnac.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>
   /* Charte SharkNinja (indicative) : noir et blanc, une seule couleur d'accent */
@@ -106,8 +106,27 @@
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--noir);color:#fff;padding:10px 18px;border-radius:20px;font-size:.84rem;z-index:40;}
   footer{background:#000;color:#fff;text-align:center;padding:14px;font-size:.8rem;}
   footer span{color:#EEA31E;font-weight:600;}
+  .tabs{display:flex;gap:6px;border-bottom:3px solid var(--noir);margin-bottom:18px;flex-wrap:wrap;}
+  .tab{border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:var(--gris);padding:10px 18px;cursor:pointer;font-family:var(--sous);font-weight:700;font-size:.88rem;color:var(--noir);}
+  .tab[aria-selected="true"]{background:var(--noir);border-color:var(--noir);color:#fff;}
+  .tab .n{display:inline-block;margin-left:6px;border-radius:10px;padding:0 7px;font-size:.72rem;background:var(--accent);color:#fff;}
+  .faqlink{display:block;margin:0 0 14px;}
+  details.grp{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff;}
+  details.grp>summary{cursor:pointer;padding:11px 16px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;}
+  details.grp>summary b{color:var(--noir);font-size:.92rem;}
+  details.grp>summary span{font-size:.74rem;color:var(--muted);margin-left:auto;}
+  details.grp[open]>summary{border-bottom:1px solid var(--line);}
+  .grp .body{padding:8px 12px 10px;}
+  .grp .mods{font-size:.76rem;color:var(--muted);margin:2px 4px 8px;}
+  .art{display:flex;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--line);font-size:.85rem;}
+  .art:first-of-type{border-top:none;}
+  .art:hover{background:var(--accent-bg);}
+  .art .ty{flex:0 0 128px;font-size:.7rem;font-weight:700;color:#9c3a12;text-transform:uppercase;}
+  .art .ti{flex:1;color:var(--noir);}
+  .art .go{font-size:.76rem;font-weight:700;color:var(--accent);white-space:nowrap;}
+  @media (max-width:560px){ .art{flex-wrap:wrap;} .art .ty{flex-basis:100%;} }
   @media print{
-    .hubbar,.hero,.sync,#p-docs,.tools,.more-wrap,.acts,footer,#hub-confidentialite,.toast{display:none !important;}
+    .tabs,#p-faq,.faqlink,.hubbar,.hero,.sync,#p-docs,.tools,.more-wrap,.acts,footer,#hub-confidentialite,.toast{display:none !important;}
     th{color:#000;background:#eee;} main{padding:0;max-width:none;}
   }
 </style>
@@ -120,12 +139,18 @@
 
 <div class="hero">
   <div class="logo"><img src="logo_Shark_Ninja.svg" alt="Shark · Ninja"></div>
-  <h1>Manuels de réparation et pièces détachées</h1>
-  <p>Documents du SharePoint SAVVY et nomenclature « FNAC Parts »</p>
+  <h1>Manuels de réparation, pièces détachées et FAQ</h1>
+  <p>Documents du SharePoint SAVVY, nomenclature « FNAC Parts » et centre d'aide SharkNinja</p>
   <div class="searchwrap"><input id="q" type="search" autocomplete="off" spellcheck="false" list="refs" aria-label="Rechercher" placeholder="Référence produit (ex. IZ400EUT) — ou pièce : filtre, batterie, XPOD…"><datalist id="refs"></datalist></div>
 </div>
 
 <main>
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab" role="tab" id="tabDocs" data-tab="docs" aria-selected="true">Manuels &amp; pièces</button>
+    <button type="button" class="tab" role="tab" id="tabFaq" data-tab="faq" aria-selected="false">FAQ <span class="n" id="faqN">–</span></button>
+  </div>
+  <div id="view-docs">
+  <button type="button" class="btn faqlink" id="faqLink" data-tab="faq" hidden></button>
   <!-- ===== Manuels ===== -->
   <section id="p-docs">
     <h2 class="sec">Manuels de réparation</h2>
@@ -187,11 +212,30 @@
       <label class="btn">Charger un fichier à jour<input id="pickParts" type="file" accept=".xlsx,.xls" hidden></label>
     </div>
   </div>
+  </div>
+
+  <!-- ===== FAQ du centre d'aide SharkNinja ===== -->
+  <section id="p-faq" hidden>
+    <div class="tools">
+      <select id="fMarque" class="flt" aria-label="Marque"></select>
+      <select id="fType" class="flt" aria-label="Type d'article"></select>
+      <span class="count" id="fCount"></span>
+    </div>
+    <div id="faqList"></div>
+    <div class="sync src">
+      <div class="main">
+        <div class="t">Centre d'aide officiel SharkNinja France</div>
+        <div class="f">Liste des articles relevée le <b id="faqDate">—</b>. Le contenu s'ouvre sur le site officiel.</div>
+      </div>
+      <div class="acts"><a class="btn" target="_blank" rel="noopener noreferrer" href="https://support.sharkninja.fr/fr/">Ouvrir le support</a></div>
+    </div>
+  </section>
 </main>
 
 <footer>Espace interne <span>Fnac Darty</span></footer>
 
 <script src="designations_fr.js"></script>
+<script src="data/shark_faq.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const DOCS_FILE  = "shark_ninja.xlsx";
@@ -253,6 +297,30 @@ function toast(msg){ const d=document.createElement('div'); d.className='toast';
 function fmtDate(d){ return d instanceof Date && !isNaN(d) ? d.toLocaleDateString('fr-FR') : ''; }
 function options(sel,first,values,label){ sel.innerHTML='<option value="">'+esc(first)+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(label?label(v):v)+'</option>').join(''); }
 
+/* ===================== FAQ : préparation ===================== */
+const FAQ_BASE='https://support.sharkninja.fr/fr/article/';
+const TYPES=['Dépannage','FAQ','Démarrage rapide','Notice / guide','Conseils et entretien','Recettes'];
+function faqType(t){
+  const n=norm(t);
+  if(/depan[a-z]*ge/.test(n)) return TYPES[0];
+  if(/\bfaqs?\b/.test(n)) return TYPES[1];
+  if(/demarrage rapide/.test(n)) return TYPES[2];
+  if(/guide d[e'’ ]+l[’' ]*utilisateur|manuel d|livret d|mode d.emploi|guides? d.utilisation/.test(n)) return TYPES[3];
+  if(/inspiration|recettes/.test(n)) return TYPES[5];
+  return TYPES[4];
+}
+const CODE=/\b[A-Z]{1,4}\d{2,5}[A-Z0-9]{0,12}\b/;
+const FAQ=((window.SHARK_FAQ&&window.SHARK_FAQ.articles)||[]).map(a=>{
+  const cut=[...a.t.matchAll(/\s[-–—]\s*(?=[A-ZÀÉ'])|[-–—]\s+(?=[A-ZÀÉ])/g)].pop();
+  const prod=cut?a.t.slice(0,cut.index).trim():'', topic=cut?a.t.slice(cut.index+cut[0].length).trim():a.t;
+  const code=(a.t.match(CODE)||[])[0]||a.m[0]||'';
+  const t=a.t.replace(/SharkNinja/g,'');
+  const marque=/Ninja/.test(t)?'Ninja':/Shark|VACMOP|robot/i.test(t)?'Shark':'Général';
+  return {u:a.u,t:a.t,m:a.m,prod,topic,code,marque,type:faqType(a.t),hay:norm(a.t+' '+a.m.join(' '))};
+});
+const FAQ_CODES=[...new Set(FAQ.flatMap(a=>a.m))];
+const faqHasRef=(a,r)=>{ const b=baseOf(r); return a.m.some(m=>m.startsWith(r)||m.startsWith(b)); };
+
 /* ===================== Analyse de la recherche =====================
    Les mots qui ressemblent à une référence d'appareil (IZ400, IZ400EUT…) choisissent
    l'appareil ; les autres mots filtrent ses manuels (langue) et ses pièces. */
@@ -263,7 +331,7 @@ const isLang = t => t.length>3 && Object.values(LANGS).some(l=>norm(l).startsWit
 function isRef(t){
   if(t.length<3||!/[a-z]/.test(t)||!/\d/.test(t)) return false;
   const T=t.toUpperCase(), B=baseOf(T);
-  return [...S.apps.keys()].some(a=>a.startsWith(B)) || S.models.some(m=>m.code.startsWith(T)||baseOf(m.code)===B);
+  return [...S.apps.keys()].some(a=>a.startsWith(B)) || S.models.some(m=>m.code.startsWith(T)||baseOf(m.code)===B) || FAQ_CODES.some(c=>c.startsWith(B));
 }
 function query(){
   const all=tokens(), refs=all.filter(isRef).map(t=>t.toUpperCase()), rest=all.filter(t=>!isRef(t));
@@ -433,15 +501,50 @@ function renderBom(Q){
   $('bCount').textContent=list.length+' pièce'+(list.length>1?'s':'');
   return list.length;
 }
+/* ===================== FAQ : affichage ===================== */
+function faqFiltered(Q){
+  const mq=$('fMarque').value, ty=$('fType').value;
+  const words=Q.all.filter(t=>!Q.refs.includes(t.toUpperCase()));
+  return FAQ.filter(a=>(!mq||a.marque===mq)&&(!ty||a.type===ty)&&(!Q.refs.length||Q.refs.some(r=>faqHasRef(a,r)))&&match(a.hay,words));
+}
+function renderFaq(Q){
+  const list=faqFiltered(Q), groups=new Map();
+  list.forEach(a=>{ const k=a.code||'';  if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(a); });
+  const arr=[...groups.entries()].map(([code,arts])=>{
+    const names=arts.map(a=>a.prod).filter(Boolean);
+    const name=!code?'Questions générales (application, robot, garantie, commandes)':(names.find(n=>/^Série/.test(n))||names[0]||code);
+    arts.sort((x,y)=>TYPES.indexOf(x.type)-TYPES.indexOf(y.type)||x.t.localeCompare(y.t,'fr'));
+    return {code,name,arts};
+  }).sort((x,y)=>(!x.code)-(!y.code)||x.code.localeCompare(y.code,'fr',{numeric:true}));
+  const open=arr.length<=4||(Q.all.length&&list.length<=40);
+  $('faqList').innerHTML=arr.map(g=>{
+    const mods=[...new Set(g.arts.flatMap(a=>a.m))];
+    return '<details class="grp"'+(open?' open':'')+'><summary><b>'+mark(g.name)+'</b><span>'+g.arts.length+' article'+(g.arts.length>1?'s':'')+'</span></summary><div class="body">'+
+      (g.code&&mods.length?'<div class="mods">Modèles : '+mark(mods.slice(0,16).join(', '))+(mods.length>16?' … (+'+(mods.length-16)+')':'')+'</div>':'')+
+      g.arts.map(a=>'<a class="art" target="_blank" rel="noopener noreferrer" href="'+esc(FAQ_BASE+encodeURIComponent(a.u))+'"><span class="ty">'+esc(a.type)+'</span><span class="ti" title="'+esc(a.t)+'">'+
+        mark(g.code&&a.prod?a.topic:a.t)+'</span><span class="go">Ouvrir ↗</span></a>').join('')+'</div></details>';
+  }).join('') || '<div class="empty">'+(FAQ.length?'Aucun article pour cette recherche.':'Données FAQ introuvables (data/shark_faq.js).')+'</div>';
+  $('fCount').textContent=list.length+' article'+(list.length>1?'s':'');
+  $('faqN').textContent=list.length;
+  $('faqLink').hidden=!(Q.refs.length&&list.length);
+  $('faqLink').textContent=list.length+' article'+(list.length>1?'s':'')+' de FAQ pour '+Q.refs.join(', ')+' →';
+}
+function showTab(tab){
+  const faq=tab==='faq';
+  $('view-docs').hidden=faq; $('p-faq').hidden=!faq;
+  $('tabDocs').setAttribute('aria-selected',String(!faq)); $('tabFaq').setAttribute('aria-selected',String(faq));
+  $('q').placeholder=faq?'Référence produit (ex. IP3251EU) — ou mot : dépannage, filtre, batterie…':'Référence produit (ex. IZ400EUT) — ou pièce : filtre, batterie, XPOD…';
+}
 function render(){
   const Q=query(), nd=renderDocs(Q), nb=renderBom(Q);
+  renderFaq(Q);
   const filtre=$('fCat').value||$('fLang').value;
   $('p-docs').hidden=!!Q.all.length&&!nd&&!Q.refs.length&&!filtre;
   $('p-bom').hidden=!Q.all.length||(!nb&&!Q.refs.length&&!$('fSub').value&&!$('fKind').value);
   $('none').hidden=!(S.docs.length&&Q.all.length&&$('p-docs').hidden&&$('p-bom').hidden);
 }
 function fillRefs(){
-  const refs=[...new Set(S.models.map(m=>m.code).concat([...S.apps.keys()]))].sort();
+  const refs=[...new Set(S.models.map(m=>m.code).concat([...S.apps.keys()],FAQ_CODES))].sort();
   $('refs').innerHTML=refs.map(r=>'<option value="'+esc(r)+'">').join('');
 }
 function exportCsv(){
@@ -457,11 +560,12 @@ function exportCsv(){
 /* ===================== Interface ===================== */
 function setQuery(v){ S.q=v; S.shown=100; S.exact=false; $('q').value=v; render(); }
 $('q').addEventListener('input',e=>setQuery(e.target.value));
-['fCat','fLang','fSub','fKind'].forEach(id=>$(id).addEventListener('change',()=>{ S.shown=100; render(); }));
+['fCat','fLang','fSub','fKind','fMarque','fType'].forEach(id=>$(id).addEventListener('change',()=>{ S.shown=100; render(); }));
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-ref],[data-open],[data-copy],[data-photo],#more');
+  const t=e.target.closest('[data-tab],[data-ref],[data-open],[data-copy],[data-photo],#more');
   if(!t) return;
-  if(t.dataset.photo){ lightbox(t); }
+  if(t.dataset.tab){ showTab(t.dataset.tab); }
+  else if(t.dataset.photo){ lightbox(t); }
   else if(t.dataset.ref){ $('fSub').value=''; $('fKind').value=''; setQuery(t.dataset.ref); window.scrollTo(0,0); }
   else if(t.dataset.open){ S.open.has(t.dataset.open)?S.open.delete(t.dataset.open):S.open.add(t.dataset.open); render(); }
   else if(t.dataset.copy){ if(navigator.clipboard) navigator.clipboard.writeText(t.dataset.copy).then(()=>toast('Référence copiée : '+t.dataset.copy)).catch(()=>{}); }
@@ -485,9 +589,14 @@ function fetchXlsx(url,loader,titleId){
     .then(b=>loader(new Uint8Array(b)))
     .catch(err=>{ $(titleId).textContent='Lecture automatique impossible ('+err.message+') — utilisez le bouton de chargement à droite.'; });
 }
+options($('fMarque'),'Marque : toutes',['Shark','Ninja','Général'].filter(v=>FAQ.some(a=>a.marque===v)));
+options($('fType'),'Type : tous',TYPES.filter(v=>FAQ.some(a=>a.type===v)));
+$('faqDate').textContent=window.SHARK_FAQ?window.SHARK_FAQ.maj.split('-').reverse().join('/'):'—';
 const P=new URLSearchParams(location.search);
 const q0=P.get('q')||P.get('app');
 if(q0){ S.q=q0; $('q').value=q0; }
+if(P.get('tab')==='faq') showTab('faq');
+render();
 fetchXlsx(DOCS_FILE,loadDocs,'dTitle'); fetchXlsx(PARTS_FILE,loadParts,'bTitle');
 </script>
 </body>
