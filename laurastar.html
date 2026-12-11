@@ -125,6 +125,10 @@
   .plate .txtp{flex:1 1 320px;font-size:.86rem;line-height:1.55;}
   .plate h3{font-size:1.05rem;margin-bottom:10px;}
   .plate ol{list-style:none;} .plate li{display:flex;gap:10px;margin-bottom:10px;} .plate li .num{flex:0 0 26px;}
+  .chk{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 12px;font-size:.82rem;font-weight:600;cursor:pointer;user-select:none;}
+  .chk:hover{border-color:var(--primary);}
+  .chk input{width:16px;height:16px;accent-color:var(--primary-d);cursor:pointer;}
+  .chk:has(input:checked){background:#fbf4ec;border-color:var(--primary-d);}
   .row.folder{cursor:pointer;}
   .row.folder:hover{border-color:var(--fold);box-shadow:0 3px 12px rgba(224,169,74,.22);}
   .row.folder .go{color:var(--fold);border-color:var(--fold);}
@@ -201,6 +205,7 @@
   <div class="tools">
     <select id="fType" class="flt"><option value="all">Type : tous</option></select>
     <select id="fComp" class="flt"><option value="all">Composant : tous</option></select>
+    <label class="chk"><input type="checkbox" id="fPair">Liste des pièces + vue éclatée</label>
     <span class="count" id="count"></span>
   </div>
   <div class="crumb" id="crumb"></div>
@@ -418,8 +423,10 @@ document.getElementById('filePick').addEventListener('change',e=>{
   const f=e.target.files[0]; if(!f) return; const r=new FileReader();
   r.onload=()=>{ try{ parseWorkbook(r.result, f.lastModifiedDate?f.lastModifiedDate.toLocaleDateString('fr-FR'):null);}catch(err){showError(err.message||String(err));} };
   r.readAsArrayBuffer(f); });
-function filtersActive(){ return term!=='' || document.getElementById('sn').value.trim()!=='' || curFam!=='all' || curDocType!=='all' || curComp!=='all'; }
-function clearAll(){ term=''; qEl.value=''; snEl.value=''; curFam='all'; curDocType='all'; curComp='all';
+const fPair=document.getElementById('fPair');
+fPair.addEventListener('change',()=>render());
+function filtersActive(){ return fPair.checked || term!=='' || document.getElementById('sn').value.trim()!=='' || curFam!=='all' || curDocType!=='all' || curComp!=='all'; }
+function clearAll(){ term=''; qEl.value=''; snEl.value=''; fPair.checked=false; curFam='all'; curDocType='all'; curComp='all';
   [...chips.children].forEach(c=>c.classList.toggle('on',c.dataset.v==='all'));
   document.getElementById('fType').value='all'; document.getElementById('fComp').value='all'; render(); }
 
@@ -689,10 +696,16 @@ function renderFlat(){
     if(!matches(it,hay)) return;
     if(serialOnly && !periodOf(it)) return;
     shown.push(it); });
+  if(fPair.checked){            /* une ligne par paire, plus les PDF qui réunissent déjà les deux */
+    const listed=new Set(shown);
+    const keep=shown.filter(it=>{ const k=kindOf(it.n);
+      return k==='both' || (it.pair && (k==='view' || !listed.has(it.pair))); });
+    shown.length=0; shown.push(...keep);
+  }
   if(query.period) shown.sort((a,b)=>(periodOf(a)?0:1)-(periodOf(b)?0:1));   /* la bonne période d'abord */
   shown.forEach(it=>{ n++; list.appendChild(fileRow(it,true)); });
   periodNote(shown);
-  if(n===0) list.innerHTML='<div class="empty">'+(query.types.length?'Aucun document pour ce modèle dans l’export SAVVY avec ces critères.':'Aucun résultat. Essayez un autre filtre ou mot-clé.')+'</div>';
+  if(n===0) list.innerHTML='<div class="empty">'+(fPair.checked?'Aucune vue éclatée avec liste de pièces pour ces critères. Décochez « Liste des pièces + vue éclatée ».':query.types.length?'Aucun document pour ce modèle dans l’export SAVVY avec ces critères.':'Aucun résultat. Essayez un autre filtre ou mot-clé.')+'</div>';
   const tot=DATA.filter(x=>x.f===0).length;
   document.getElementById('count').textContent = n+' fichier'+(n>1?'s':'')+' / '+tot;
 }
