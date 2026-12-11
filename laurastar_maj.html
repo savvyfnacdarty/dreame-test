@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="auth-guard.js"></script>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<script src="confidentialite.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laurastar — Mise à jour de la documentation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#f6f7f9;color:#1a1d21}
+.hubbar{background:#D4151B;padding:12px 22px;display:flex;align-items:center;gap:16px;text-decoration:none}
+.hubbar img{height:38px;background:#fff;padding:5px 9px;border-radius:6px}
+.hubbar span{color:#fff;font-weight:700;font-size:15px}
+.hero{background:linear-gradient(120deg,#c98f52,#DEA468 55%,#e7bd8d);padding:26px 22px;text-align:center;color:#3a2c15}
+main{max-width:1180px;margin:0 auto;padding:20px 18px 60px}
+.drops{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.drop{background:#fff;border:2px dashed #d8b489;border-radius:12px;padding:20px;text-align:center;cursor:pointer;font-size:.85rem}
+.drop.over{background:#fbf0e2} .drop.ok{border-style:solid;border-color:#1d7145}
+.drop b{display:block;font-size:1rem;margin-bottom:6px} .drop .st{margin-top:8px;color:#6b7280}
+.opts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0;font-size:.82rem}
+.opts input[type=text]{padding:7px 10px;border:1px solid #d9dce1;border-radius:8px;min-width:240px}
+button{border:1px solid #d9dce1;background:#fff;border-radius:8px;padding:8px 14px;font-size:.82rem;font-weight:600;cursor:pointer}
+button.main{background:#b9843f;border-color:#b9843f;color:#fff} button:disabled{opacity:.45;cursor:default}
+.chip{border-radius:20px} .chip.on{background:#DEA468;border-color:#DEA468}
+.warn{background:#fff6e0;border:1px solid #eed49a;border-radius:10px;padding:10px 14px;font-size:.82rem;margin-bottom:10px}
+.tw{background:#fff;border:1px solid #e6e8ec;border-radius:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef0f3;vertical-align:top;word-break:break-word}
+th{background:#fbf4ec}
+.tag{display:inline-block;border-radius:12px;padding:2px 9px;font-weight:700;font-size:.72rem;white-space:nowrap}
+.new{background:#dcf2e4;color:#17603a}.ver,.mod{background:#ffe8c7;color:#8a5200}.chk{background:#fdf3b8;color:#6e5d00}
+.old{background:#e9e4f7;color:#4b3a8c}.mov{background:#dcebfa;color:#1f5286}.abs{background:#fbdedd;color:#9b2422}.same{background:#eceef1;color:#555}
+.mu{color:#6b7280;font-size:.72rem} a{color:#2a5699}
+#res{display:none}
+.pick{display:block;width:100%;margin-top:8px;padding:11px}
+td input{width:16px;height:16px}
+</style>
+</head>
+<body>
+<a class="hubbar" href="laurastar.html"><img src="IMAGES/FNAC DARTY.png" alt="Fnac Darty"><span>← Laurastar</span></a>
+<div class="hero"><h2>Mise à jour de la documentation Laurastar</h2><p>Compare le .zip téléchargé avec la documentation du SharePoint SAVVY</p></div>
+<main>
+  <div class="drops">
+    <label class="drop" id="dNew"><b>1. Nouveau .zip Laurastar</b>Glisser-déposer ou cliquer<div class="st" id="sNew">Aucun fichier</div><input id="fNew" type="file" accept=".zip" hidden></label>
+    <div><label class="drop" style="display:block" id="dRef"><b>2. Documentation SharePoint SAVVY</b>Export Excel (.xlsx) ou .zip téléchargé depuis SAVVY<div class="st" id="sRef">Aucun fichier</div><input id="fRef" type="file" accept=".xlsx,.xls,.zip" hidden></label>
+    <button type="button" class="main pick" id="pickDir">Ou choisir le dossier SharePoint synchronisé (nécessaire pour envoyer)</button></div>
+  </div>
+  <div class="opts">
+    <label>Dossiers SharePoint à ignorer <input type="text" id="ignore" value="TEST LAURASTAR THOMAS"></label>
+    <button class="main" id="go" disabled>Comparer</button>
+    <button id="xls" disabled>Exporter le rapport Excel</button>
+    <button id="dl" disabled>Télécharger les fichiers à mettre à jour (.zip)</button>
+  </div>
+  <div id="warns"></div>
+  <div class="opts" id="pushBar" style="display:none">
+    <button class="main" id="push" disabled>Envoyer vers SharePoint</button>
+    <label><input type="checkbox" id="delOld"> Retirer l’ancienne version après l’envoi d’une nouvelle (elle part à la corbeille)</label>
+  </div>
+  <div id="res">
+    <div class="opts" id="chips"></div>
+    <div class="opts"><input type="text" id="search" placeholder="Filtrer par nom ou dossier"><span id="count" class="mu"></span></div>
+    <div class="tw"><table><thead><tr><th>Envoyer</th><th>État</th><th>Fichier du zip</th><th>Fichier SharePoint</th><th>Dossier</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const SITE="https://groupefnac.sharepoint.com/sites/SAVVY_FNACDARTY/Documents%20partages/Forms/AllItems.aspx";
+const STATES={new:'Nouveau',ver:'Nouvelle version',mod:'Modifié',chk:'À vérifier',old:'SharePoint plus récent',mov:'Déplacé / renommé',abs:'Absent du zip',same:'Identique'};
+const TODO=['new','ver','mod'];
+let NEW=null, REF=null, ROWS=[], cur='todo';
+
+const norm=s=>s.normalize('NFC').toLowerCase().replace(/ /g,' ').replace(/[_\s]+/g,' ').trim();
+const junk=n=>/^(~\$|\.ds_store$|thumbs\.db$|desktop\.ini$)/i.test(n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day=d=>d?d.toLocaleDateString('fr-FR'):'';
+
+/* ---------- Lecture ---------- */
+async function readZip(file){
+  const zip=await JSZip.loadAsync(file,{decodeFileName:b=>{ try{return new TextDecoder('utf-8',{fatal:true}).decode(b);}catch(e){return new TextDecoder('windows-1252').decode(b);} }});
+  const files=[];
+  Object.values(zip.files).forEach(e=>{ if(e.dir) return;
+    const segs=e.name.split(/[\/\\]/).filter(Boolean), name=segs.pop();
+    if(!name||junk(name)||segs[0]==='__MACOSX') return;
+    files.push({name,segs,date:e.date,crc:e._data&&e._data.crc32,size:e._data&&e._data.uncompressedSize,entry:e}); });
+  if(!files.length) throw new Error('le zip ne contient aucun fichier');
+  return {kind:'zip',files};
+}
+async function readXlsx(buf){
+  const wb=XLSX.read(buf,{type:'array',cellDates:true});
+  let best=null;
+  for(const sn of wb.SheetNames){
+    const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+    const h=a.findIndex((r,i)=>i<10&&r.some(c=>norm(String(c))==='nom')&&r.some(c=>norm(String(c)).includes('chemin')));
+    if(h<0) continue;
+    const H=a[h].map(c=>norm(String(c)));
+    const iN=H.indexOf('nom'), iP=H.findIndex(c=>c.includes('chemin')), iT=H.findIndex(c=>c.includes('type')), iM=H.findIndex(c=>c.startsWith('modifié')&&c!=='modifié par');
+    const rows=a.slice(h+1).filter(r=>String(r[iN]).trim());
+    const savvy=rows.some(r=>String(r[iP]).includes('SAVVY'));
+    if(!best||(savvy&&!best.savvy)) best={savvy,rows,iN,iP,iT,iM};
+  }
+  if(!best) throw new Error('colonnes « Nom » et « Chemin d’accès » introuvables');
+  const {rows,iN,iP,iT,iM}=best;
+  const paths=rows.map(r=>String(r[iP]).split('/').filter(Boolean));
+  let root=paths[0]||[];
+  paths.forEach(p=>{ let i=0; while(i<root.length&&root[i]===p[i]) i++; root=root.slice(0,i); });
+  const files=[];
+  rows.forEach((r,i)=>{ const name=String(r[iN]);
+    if(norm(String(r[iT]))==='dossier'||junk(name)) return;
+    const d=r[iM] instanceof Date?r[iM]:null;
+    files.push({name,segs:paths[i].slice(root.length),date:d,full:paths[i].join('/')}); });
+  return {kind:'xlsx',files,root:root.join('/'),savvy:best.savvy};
+}
+/* Retire du zip les dossiers racine en trop pour s'aligner sur la référence */
+function align(files,ref){
+  const keys=new Set(ref.map(f=>f.segs.map(norm).join('/')+'|'+norm(f.name)));
+  const names=new Set(ref.map(f=>norm(f.segs[0]||'')));
+  let best=0,score=-1;
+  for(let k=0;k<4;k++){
+    const s=files.filter(f=>f.segs.length>=k&&keys.has(f.segs.slice(k).map(norm).join('/')+'|'+norm(f.name))).length*1000
+           +files.filter(f=>names.has(norm(f.segs[k]||''))).length;
+    if(s>score){score=s;best=k;}
+  }
+  return files.map(f=>({...f,segs:f.segs.slice(best)}));
+}
+
+/* ---------- Comparaison ---------- */
+/* nom sans numéro de version ni date : « ..._REP_INS-18-Rev03.pdf », « ... V08.pdf » */
+function versionOf(name){
+  const ext=(name.match(/\.[a-z0-9]+$/i)||[''])[0].toLowerCase();
+  let s=norm(name.slice(0,name.length-ext.length)), v=null;
+  s=s.replace(/\b(\d{2}[ .\-]\d{2}[ .\-]\d{4}|\d{8}|\d{2}-\d{4})\b/g,' ');
+  s=s.replace(/[ \-]*\b(?:rev|v|r)[ .]?(\d{1,3})\b/g,(m,n)=>{v=+n;return ' ';});
+  return {key:s.replace(/[^a-z0-9à-ÿ+]+/g,' ').trim()+ext, v};
+}
+const short=n=>{const m=n.match(/^([^~]{1,8})~\d+\.([a-z0-9]{1,3})$/i); return m?{pre:m[1].toUpperCase(),ext:m[2].toLowerCase()}:null;};
+const fits=(s,name)=>name.toLowerCase().endsWith('.'+s.ext)&&name.toUpperCase().replace(/[ .]/g,'').startsWith(s.pre);
+
+function compare(zipFiles,refFiles,useDates){
+  const folder=f=>f.segs.map(norm).join('/');
+  const A=zipFiles.map(f=>({f,dir:folder(f),n:norm(f.name),ver:versionOf(f.name)}));
+  const B=refFiles.map(f=>({f,dir:folder(f),n:norm(f.name),ver:versionOf(f.name),short:short(f.name)}));
+  const out=[], same=(a,b)=>a.f.crc!=null&&b.f.crc!=null&&a.f.crc===b.f.crc&&a.f.size===b.f.size;
+  const put=(state,a,b,note)=>{ if(a)a.done=1; if(b)b.done=1; out.push({state,a:a&&a.f,b:b&&b.f,note:note||''}); };
+  const overlap=(x,y)=>{const p=x.split('/'),q=y.split('/'); return p.filter(s=>q.includes(s)).length;};
+  const index=key=>{const m=new Map(); B.forEach(b=>{const k=key(b); if(!m.has(k)) m.set(k,[]); m.get(k).push(b);}); return m;};
+  function pass(key,test,decide){
+    const m=index(key);
+    A.forEach(a=>{ if(a.done) return;
+      const c=(m.get(key(a))||[]).filter(b=>!b.done&&test(a,b)).sort((x,y)=>overlap(a.dir,y.dir)-overlap(a.dir,x.dir));
+      if(c.length) decide(a,c[0]); });
+  }
+  const judge=(a,b,moved)=>{
+    const note=moved?'Emplacement ou nom différent':'';
+    if(a.f.crc!=null&&b.f.crc!=null){ if(same(a,b)) put(moved?'mov':'same',a,b,note); else put('mod',a,b,'Contenu différent'); }
+    else if(useDates&&a.f.date&&b.f.date&&a.f.date-b.f.date>86400000) put('mod',a,b,'Daté du '+day(a.f.date)+' dans le zip, '+day(b.f.date)+' sur SharePoint');
+    else put(moved?'mov':'same',a,b,note);
+  };
+  pass(x=>x.dir+'|'+x.n, ()=>true, (a,b)=>judge(a,b));
+  pass(x=>x.f.crc!=null?x.f.crc+':'+x.f.size:'-'+Math.random(), ()=>true, (a,b)=>put('mov',a,b,'Même contenu, emplacement ou nom différent'));
+  pass(x=>x.n, ()=>true, (a,b)=>judge(a,b,true));
+  const newer=(a,b)=>{ const va=a.ver.v,vb=b.ver.v;
+    if(va!=null&&vb!=null&&va<vb) put('old',a,b,'SharePoint V'+vb+', zip V'+va);
+    else if(va!=null&&va!==vb) put('ver',a,b,(vb!=null?'V'+vb:'sans version')+' → V'+va);
+    else put('chk',a,b,'Noms proches, contenu non vérifiable'); };
+  pass(x=>x.dir+'|'+x.ver.key, ()=>true, newer);
+  /* noms courts Windows (SPAREP~1.PDF) : impossible de savoir à quel fichier ils correspondent à coup sûr */
+  B.filter(b=>!b.done&&b.short).forEach(b=>{
+    const c=A.filter(a=>!a.done&&a.dir===b.dir&&fits(b.short,a.f.name));
+    if(c.length) put('chk',c[0],b,'Nom tronqué sur SharePoint ('+(c.length>1?c.length+' fichiers possibles':'correspondance probable')+')');
+  });
+  A.filter(a=>!a.done).forEach(a=>{
+    if(B.some(b=>b.short&&b.dir===a.dir&&fits(b.short,a.f.name))) put('chk',a,null,'Peut-être présent sous un nom tronqué (~1)');
+  });
+  pass(x=>x.ver.key, (a,b)=>a.ver.v!=null&&b.ver.v!=null&&overlap(a.dir,b.dir)>1, newer);
+  A.filter(a=>!a.done).forEach(a=>put('new',a,null));
+  B.filter(b=>!b.done).forEach(b=>put('abs',null,b,b.short?'Nom tronqué':''));
+  const order=Object.keys(STATES);
+  return out.sort((x,y)=>order.indexOf(x.state)-order.indexOf(y.state)||((x.a||x.b).segs.join('/')+(x.a||x.b).name).localeCompare((y.a||y.b).segs.join('/')+(y.a||y.b).name,'fr',{numeric:true}));
+}
+
+/* ---------- Dossier SharePoint synchronisé (OneDrive) ---------- */
+const CRCT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++) n=n&1?0xEDB88320^(n>>>1):n>>>1; return n>>>0;});
+function crc32(u){ let c=-1; for(let i=0;i<u.length;i++) c=CRCT[(c^u[i])&255]^(c>>>8); return (c^-1)|0; }
+async function readDir(handle){
+  const files=[], dirs=new Set(), bad=[], blocked=[];
+  async function walk(h,segs){
+    try{
+      for await(const [name,child] of h.entries()){
+        if(child.kind==='directory'){ dirs.add([...segs,name].map(norm).join('/')); await walk(child,[...segs,name]); }
+        else if(!junk(name)){
+          /* un fichier illisible (chemin trop long, par ex.) reste dans la liste : il existe, il ne doit pas passer pour « Nouveau » */
+          const o={name,segs,size:null,date:null,handle:child,dir:h};
+          try{ const f=await child.getFile(); o.size=f.size; o.date=new Date(f.lastModified); }
+          catch(e){ o.unread=true; bad.push([...segs,name].join(' / ')); }
+          files.push(o);
+        }
+      }
+    }catch(e){ if(!segs.length) throw e; blocked.push(segs.map(norm).join('/')); bad.push(segs.join(' / ')+' (dossier)'); }
+  }
+  await walk(handle,[]);
+  return {kind:'dir',files,dirs,handle,bad,blocked,date:new Date()};
+}
+/* le contenu n'est lu que si la taille correspond à un fichier du zip (évite de tout télécharger depuis le cloud) */
+async function fingerprint(ref,zip){
+  const sizes=new Set(zip.map(f=>f.size)); let n=0;
+  for(const f of ref){
+    if(f.unread) f.crc=null;
+    else if(!sizes.has(f.size)) f.crc=-1;
+    else if(f.crc==null||f.crc===-1){
+      try{ f.crc=crc32(new Uint8Array(await (await f.handle.getFile()).arrayBuffer())); }
+      catch(e){ f.unread=true; f.crc=null; REF.bad.push([...f.segs,f.name].join(' / ')); }
+    }
+    if(++n%10===0) $('count').textContent=$('sRef').textContent='Lecture du contenu : '+n+' / '+ref.length;
+  }
+}
+$('pickDir').onclick=async()=>{
+  if(!window.showDirectoryPicker){ alert('Ouvrez cette page avec Edge ou Chrome pour écrire dans un dossier.'); return; }
+  let h; try{ h=await showDirectoryPicker({mode:'readwrite',id:'laurastar'}); }catch(e){ return; }
+  reset(); REF=null; status('sRef','dRef','Lecture du dossier…',false);
+  try{ REF=await readDir(h); status('sRef','dRef','Dossier « '+h.name+' » · '+REF.files.length+' fichiers',true); }
+  catch(e){ status('sRef','dRef','Erreur : '+e.message,false); }
+};
+
+/* ---------- Envoi ---------- */
+const sendable=r=>r.a&&!r.locked&&(TODO.includes(r.state)||r.state==='chk');
+const selected=()=>ROWS.filter(r=>sendable(r)&&r.send);
+function pushLabel(){
+  const n=selected().length;
+  $('push').textContent='Envoyer vers SharePoint ('+n+')';
+  $('push').disabled=!(REF&&REF.kind==='dir'&&n);
+}
+/* retrouve (ou crée) le dossier sans tenir compte de la casse ni des espaces */
+async function dirFor(root,segs){
+  let h=root;
+  for(const seg of segs){
+    let next=null;
+    for await(const [name,child] of h.entries()) if(child.kind==='directory'&&norm(name)===norm(seg)){ next=child; break; }
+    h=next||await h.getDirectoryHandle(seg,{create:true});
+  }
+  return h;
+}
+$('push').onclick=async()=>{
+  const list=selected(), del=$('delOld').checked;
+  const nb=s=>list.filter(r=>r.state===s).length;
+  const olds=del?list.filter(r=>r.state==='ver'&&r.b&&r.b.name!==r.a.name).length:0;
+  if(!confirm('Écrire dans « '+REF.handle.name+' » (synchronisé avec SharePoint, visible par les autres utilisateurs) ?\n\n'
+    +nb('new')+' nouveau(x)\n'+nb('ver')+' nouvelle(s) version(s)\n'+nb('mod')+' fichier(s) remplacé(s)\n'+nb('chk')+' « à vérifier »\n'+olds+' ancienne(s) version(s) retirée(s)')) return;
+  $('push').disabled=true; $('go').disabled=true;
+  const log=[['Résultat','État','Fichier','Dossier','Détail']]; let ok=0, ko=0;
+  for(const r of list){
+    /* fichier remplacé : même nom et même place ; nouvelle version : à côté de l'ancienne */
+    const segs=r.b?r.b.segs:r.a.segs, name=r.state==='mod'?r.b.name:r.a.name;
+    try{
+      const dir=await dirFor(REF.handle,segs);
+      const w=await (await dir.getFileHandle(name,{create:true})).createWritable();
+      await w.write(await r.a.entry.async('uint8array')); await w.close();
+      ok++; log.push(['Envoyé',STATES[r.state],name,segs.join('/'),'']);
+      if(del&&r.state==='ver'&&r.b&&norm(r.b.name)!==norm(name)){
+        await r.b.dir.removeEntry(r.b.name); log.push(['Retiré','Ancienne version',r.b.name,segs.join('/'),'']);
+      }
+    }catch(e){ ko++; log.push(['ÉCHEC',STATES[r.state],name,segs.join('/'),e.message||e.name]); }
+    $('count').textContent='Envoi : '+(ok+ko)+' / '+list.length;
+  }
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(log),'Envoi');
+  XLSX.writeFile(wb,'Laurastar_envoi_'+new Date().toLocaleDateString('sv-SE')+'.xlsx');
+  REF=await readDir(REF.handle); await run();
+  $('warns').insertAdjacentHTML('afterbegin','<div class="warn"><b>'+ok+' fichier(s) écrit(s), '+ko+' échec(s)</b> (détail dans le journal téléchargé). Attendez la fin de la synchronisation OneDrive, puis actualisez l’export <b>Laurastar_SAVVY.xlsx</b> pour la page de recherche.</div>');
+  $('go').disabled=false;
+};
+
+/* ---------- Interface ---------- */
+function status(id,drop,text,ok){ $(id).textContent=text; $(drop).classList.toggle('ok',ok); $('go').disabled=!(NEW&&REF); }
+function reset(){ ROWS=[]; $('res').style.display='none'; $('warns').innerHTML=''; $('pushBar').style.display='none'; $('xls').disabled=$('dl').disabled=true; }
+async function loadNew(file){ reset(); NEW=null; status('sNew','dNew','Lecture…',false);
+  try{ NEW=await readZip(file); status('sNew','dNew',file.name+' · '+NEW.files.length+' fichiers',true); }
+  catch(e){ status('sNew','dNew','Erreur : '+e.message,false); } }
+async function loadRef(file,label){ reset(); REF=null; status('sRef','dRef','Lecture…',false);
+  try{ const zip=/\.zip$/i.test(file.name);
+    REF=zip?await readZip(file):await readXlsx(await file.arrayBuffer());
+    if(zip){ let r=REF.files; while(r.every(f=>f.segs.length&&f.segs[0]===r[0].segs[0])) r=r.map(f=>({...f,segs:f.segs.slice(1)})); REF.files=r; }
+    REF.date=label||new Date(file.lastModified);
+    status('sRef','dRef',file.name+' · '+REF.files.length+' fichiers · du '+day(REF.date),true);
+  }catch(e){ status('sRef','dRef','Erreur : '+e.message,false); } }
+for(const [drop,input,fn] of [['dNew','fNew',loadNew],['dRef','fRef',loadRef]]){
+  $(input).onchange=e=>e.target.files[0]&&fn(e.target.files[0]);
+  $(drop).ondragover=e=>{e.preventDefault(); $(drop).classList.add('over');};
+  $(drop).ondragleave=()=>$(drop).classList.remove('over');
+  $(drop).ondrop=e=>{e.preventDefault(); $(drop).classList.remove('over'); if(e.dataTransfer.files[0]) fn(e.dataTransfer.files[0]);};
+}
+async function run(){
+  const ig=$('ignore').value.split(',').map(norm).filter(Boolean);
+  const ref=REF.files.filter(f=>!f.segs.some(s=>ig.includes(norm(s))));
+  const zip=align(NEW.files,ref);
+  if(REF.kind==='dir'){
+    /* garde-fou : ne pas écrire dans le mauvais dossier */
+    const known=zip.filter(f=>f.segs.length&&REF.dirs.has(norm(f.segs[0]))).length;
+    if(known<zip.length/2){ $('warns').innerHTML='<div class="warn"><b>Ce dossier ne ressemble pas à la documentation Laurastar.</b> Choisissez le dossier « Laurastar Distributor Lounge » synchronisé.</div>'; return; }
+    await fingerprint(ref,zip);
+  }
+  /* si tous les fichiers du zip portent l'heure du téléchargement, les dates ne disent rien */
+  const t=zip.map(f=>+f.date).sort((a,b)=>a-b), flat=t.length>5&&t[Math.floor(t.length*.9)]-t[Math.floor(t.length*.1)]<600000;
+  ROWS=compare(zip,ref,!flat);
+  /* ce qui n'a pas pu être lu n'est jamais envoyé automatiquement */
+  if(REF.kind==='dir') ROWS.forEach(r=>{
+    const dir=r.a&&r.a.segs.map(norm).join('/');
+    if((r.b&&r.b.unread)||(r.a&&!r.b&&REF.blocked.some(d=>dir===d||dir.startsWith(d+'/')))){ r.state='chk'; r.note='Illisible dans le dossier (chemin trop long ?)'; r.locked=true; }
+  });
+  ROWS.forEach(r=>r.send=TODO.includes(r.state));
+  const w=[];
+  if(REF.kind==='xlsx'){
+    w.push('Un export Excel ne contient pas le contenu des fichiers : un document remplacé sans changer de nom '+(flat?'<b>ne peut pas être détecté</b> (les dates du zip sont celles du téléchargement). ':'n’est repéré que par sa date. ')+'Pour une comparaison exacte, déposez en 2 un .zip téléchargé depuis SAVVY.');
+    w.push('Avec un fichier, rien ne peut être envoyé : choisissez le <b>dossier SharePoint synchronisé</b> pour activer l’envoi.');
+    if(Date.now()-REF.date>30*86400000) w.push('Cet export SharePoint date du <b>'+day(REF.date)+'</b> : actualisez-le avant de vous fier au résultat.');
+  }
+  if(REF.kind==='dir'&&REF.bad.length) w.unshift('<b>'+REF.bad.length+' élément(s) illisible(s)</b>, classés « À vérifier ». Cause probable : chemin Windows trop long. Utilisez le raccourci <b>ouvrir_laurastar_L.bat</b> puis choisissez le lecteur L:.<br><span class="mu">'+REF.bad.slice(0,8).map(esc).join('<br>')+(REF.bad.length>8?'<br>…':'')+'</span>');
+  $('warns').innerHTML=w.map(x=>'<div class="warn">'+x+'</div>').join('');
+  $('res').style.display='block'; cur='todo'; chips(); show();
+  $('xls').disabled=false; $('dl').disabled=!ROWS.some(r=>TODO.includes(r.state));
+  $('pushBar').style.display=REF.kind==='dir'?'flex':'none'; pushLabel();
+}
+$('go').onclick=async()=>{ $('go').disabled=true; try{ await run(); }catch(e){ $('warns').innerHTML='<div class="warn">Erreur : '+esc(e.message)+'</div>'; } $('go').disabled=false; };
+function visible(r){ return cur==='all'||(cur==='todo'?TODO.includes(r.state):r.state===cur); }
+function chips(){
+  const box=$('chips'); box.innerHTML='';
+  const items=[['todo','À mettre à jour',ROWS.filter(r=>TODO.includes(r.state)).length],...Object.entries(STATES).map(([k,l])=>[k,l,ROWS.filter(r=>r.state===k).length]),['all','Tout',ROWS.length]];
+  items.forEach(([k,l,n])=>{ const b=document.createElement('button'); b.className='chip'+(k===cur?' on':''); b.textContent=l+' ('+n+')';
+    b.onclick=()=>{cur=k; chips(); show();}; box.appendChild(b); });
+}
+function folderCell(r){
+  const f=r.a||r.b, dir=f.segs.join(' / ')||'(racine)';
+  if(!REF.savvy) return esc(dir);
+  const path=r.b?r.b.full:[REF.root,...f.segs].join('/');
+  const exists=r.b||(REF.dirs&&REF.dirs.has(f.segs.map(norm).join('/')))||REF.files.some(x=>x.full===path||x.full.startsWith(path+'/'));
+  return exists?'<a target="_blank" rel="noopener" href="'+SITE+'?id='+encodeURIComponent('/'+path)+'">'+esc(dir)+' ↗</a>':esc(dir)+' <span class="mu">(dossier à créer)</span>';
+}
+function show(){
+  const q=norm($('search').value);
+  const list=ROWS.filter(r=>visible(r)&&(!q||norm([r.a,r.b].filter(Boolean).map(f=>f.name+' '+f.segs.join(' ')).join(' ')).includes(q)));
+  $('count').textContent=list.length+' ligne(s)';
+  $('rows').innerHTML=list.map(r=>'<tr><td>'+(REF.kind==='dir'&&sendable(r)?'<input type="checkbox" data-i="'+ROWS.indexOf(r)+'"'+(r.send?' checked':'')+'>':'')+'</td><td><span class="tag '+r.state+'">'+STATES[r.state]+'</span><div class="mu">'+esc(r.note)+'</div></td><td>'+(r.a?esc(r.a.name):'—')+'</td><td>'+(r.b?esc(r.b.name):'—')+'</td><td>'+folderCell(r)+'</td></tr>').join('')
+    ||'<tr><td colspan="5">Aucune ligne.</td></tr>';
+}
+$('search').oninput=show;
+$('rows').onchange=e=>{ if(e.target.dataset.i!=null){ ROWS[+e.target.dataset.i].send=e.target.checked; pushLabel(); } };
+$('xls').onclick=()=>{
+  const data=[['État','Détail','Fichier du zip','Fichier SharePoint','Dossier']].concat(ROWS.map(r=>[STATES[r.state],r.note,r.a?r.a.name:'',r.b?r.b.name:'',(r.a||r.b).segs.join('/')]));
+  const ws=XLSX.utils.aoa_to_sheet(data); ws['!cols']=[22,45,60,60,80].map(wch=>({wch})); ws['!autofilter']={ref:ws['!ref']};
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Comparaison');
+  XLSX.writeFile(wb,'Laurastar_maj_'+new Date().toLocaleDateString('sv-SE')+'.xlsx');
+};
+$('dl').onclick=async()=>{
+  $('dl').disabled=true;
+  const out=new JSZip();
+  for(const r of ROWS) if(TODO.includes(r.state)) out.file([...r.a.segs,r.a.name].join('/'),await r.a.entry.async('uint8array'),{date:r.a.date});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(await out.generateAsync({type:'blob'}));
+  a.download='Laurastar_a_mettre_a_jour_'+new Date().toLocaleDateString('sv-SE')+'.zip'; a.click();
+  $('dl').disabled=false;
+};
+/* En ligne : l'export déjà publié sur le hub est proposé par défaut */
+fetch('Laurastar/Laurastar_SAVVY.xlsx',{cache:'no-store'}).then(async res=>{ if(!res.ok||REF) return;
+  const lm=new Date(res.headers.get('Last-Modified')||Date.now());
+  await loadRef(new File([await res.arrayBuffer()],'Laurastar_SAVVY.xlsx'),lm); }).catch(()=>{});
+</script>
+</body>
+</html>
