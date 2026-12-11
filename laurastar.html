@@ -102,6 +102,18 @@
   .tablewrap th,.tablewrap td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);}
   .tablewrap th{position:sticky;top:0;background:#fbf4ec;}
   .tablewrap tbody tr{cursor:pointer;} .tablewrap tbody tr:hover{background:#fbf4ec;}
+  .searchrow{max-width:860px;margin:20px auto 0;display:flex;flex-wrap:wrap;gap:10px;}
+  .searchrow .searchwrap{margin:0;flex:2 1 320px;max-width:none;}
+  .searchrow .snwrap{flex:1 1 230px;}
+  .searchwrap input#sn{padding-right:18px;border:2px solid #3a2c15;}
+  .fiche.ok{border-left-color:#1d7145;}
+  .fiche.warn{border-left-color:#e08a00;background:#fff7e6;}
+  .fiche.bad{border-left-color:var(--fnac-rouge);background:#fdeeee;}
+  .fiche button{margin-left:8px;border:1px solid #3a2c15;background:#fff;border-radius:16px;padding:3px 12px;font-weight:700;cursor:pointer;}
+  .per{display:inline-block;font-size:.7rem;font-weight:700;border-radius:5px;padding:1px 7px;margin-right:6px;}
+  .per.before{background:#fde3c8;color:#8a4500;}
+  .per.after{background:#d5eadd;color:#14532d;}
+  .per.all{background:#eceef1;color:#555b66;}
   .row.folder{cursor:pointer;}
   .row.folder:hover{border-color:var(--fold);box-shadow:0 3px 12px rgba(224,169,74,.22);}
   .row.folder .go{color:var(--fold);border-color:var(--fold);}
@@ -125,9 +137,14 @@
   <img class="hero-logo" src="IMAGES/LAURASTAR.png" alt="Laurastar" onerror="this.style.display='none'">
   <h2>Rechercher une pièce, un modèle, une référence</h2>
   <p>Éclatés, listes de pièces détachées et documents — liens directs vers le SharePoint SAVVY</p>
-  <div class="searchwrap">
-    <input id="q" type="search" autocomplete="off" placeholder="Code type (756), CODIC, n° de série, modèle…">
-    <span class="ic">🔎</span>
+  <div class="searchrow">
+    <div class="searchwrap">
+      <input id="q" type="search" autocomplete="off" placeholder="Code type (756), CODIC, modèle, mot-clé…">
+      <span class="ic">🔎</span>
+    </div>
+    <div class="searchwrap snwrap">
+      <input id="sn" type="text" inputmode="numeric" autocomplete="off" maxlength="16" aria-label="Numéro de série" placeholder="N° de série (12 chiffres)">
+    </div>
   </div>
   <button type="button" class="codebtn" id="codeBtn">Table des codes à 3 chiffres</button>
 </div>
@@ -313,8 +330,8 @@ document.getElementById('filePick').addEventListener('change',e=>{
   const f=e.target.files[0]; if(!f) return; const r=new FileReader();
   r.onload=()=>{ try{ parseWorkbook(r.result, f.lastModifiedDate?f.lastModifiedDate.toLocaleDateString('fr-FR'):null);}catch(err){showError(err.message||String(err));} };
   r.readAsArrayBuffer(f); });
-function filtersActive(){ return term!=='' || curFam!=='all' || curDocType!=='all' || curComp!=='all'; }
-function clearAll(){ term=''; qEl.value=''; curFam='all'; curDocType='all'; curComp='all';
+function filtersActive(){ return term!=='' || document.getElementById('sn').value.trim()!=='' || curFam!=='all' || curDocType!=='all' || curComp!=='all'; }
+function clearAll(){ term=''; qEl.value=''; snEl.value=''; curFam='all'; curDocType='all'; curComp='all';
   [...chips.children].forEach(c=>c.classList.toggle('on',c.dataset.v==='all'));
   document.getElementById('fType').value='all'; document.getElementById('fComp').value='all'; render(); }
 
@@ -331,18 +348,22 @@ async function loadCodes(){
   }catch(e){
     document.getElementById('codeBtn').textContent = 'Table des codes indisponible ('+(e.message||e)+')';
   }
-  const init = new URLSearchParams(location.search).get('q');
-  if(init){ qEl.value = init; }
+  const params = new URLSearchParams(location.search);
+  if(params.get('q')) qEl.value = params.get('q');
+  if(params.get('sn')) snEl.value = params.get('sn');
   term = qEl.value.trim().toLowerCase();
   if(DATA.length) render();
 }
 
-/* Date AAMMJJ (n° de série) -> {label, after} */
+/* N° de série AAMMJJ + 6 chiffres -> {label, after} ; null si ce n'est pas une date plausible */
 function readSerial(w){
   const m = w.match(/^(\d{2})(\d{2})(\d{2})(\d{6})?$/); if(!m) return null;
-  const mm=+m[2], jj=+m[3]; if(mm<1||mm>12||jj<1||jj>31) return null;
-  return {label:m[3]+'/'+m[2]+'/20'+m[1], after:(m[1]+m[2]+m[3])>='230801'};
+  const y=2000+(+m[1]), mm=+m[2], jj=+m[3], d=new Date(y,mm-1,jj);
+  if(d.getMonth()!==mm-1 || d.getDate()!==jj || d>new Date()) return null;
+  return {label:m[3]+'/'+m[2]+'/'+y, after:(m[1]+m[2]+m[3])>='230801'};
 }
+const snEl=document.getElementById('sn');
+function snDigits(){ return snEl.value.replace(/[\s.\-]/g,''); }
 function parseQuery(){
   const q = {types:[], words:[], period:null, serial:null};
   term.split(/\s+/).filter(Boolean).forEach(w=>{
@@ -358,6 +379,12 @@ function parseQuery(){
     q.words.push(w);
   });
   q.types = [...new Set(q.types)];
+  const v = snDigits();                         /* le champ dédié est prioritaire */
+  if(v){
+    const sn = /^(\d{6}|\d{12})$/.test(v) ? readSerial(v) : null;
+    q.serial = sn; q.period = sn ? (sn.after?'after':'before') : null;
+    q.badSerial = !sn && (v.length>=6 || /\D/.test(v));
+  }
   return q;
 }
 
@@ -444,7 +471,7 @@ function typesOf(it){
 function periodOf(it){
   const s = (it.p+'/'+it.n).toLowerCase().replace(/_/g,' ');
   if(/up to (the 31st of )?july 2023|230731|up to july|jusqu.{0,25}(juillet|ao[uû]t) 2023/.test(s)) return 'before';
-  if(/from (the 1st of )?august 2023|230801|[aà] partir d.{0,12}ao[uû]t 2023/.test(s)) return 'after';
+  if(/from (the )?(1st of )?august 2023|230801|[aà] partir d.{0,12}ao[uû]t 2023/.test(s)) return 'after';
   return null;
 }
 function matches(it, hay){
@@ -455,8 +482,11 @@ function matches(it, hay){
 
 function renderFiches(){
   const box=document.getElementById('fiches'); let h='';
-  if(query.serial) h+='<div class="fiche">Fabriqué le <b>'+query.serial.label+'</b> — documents LIFT / S PURE '+
-    (query.serial.after?'« à partir d’août 2023 » (série 230801 et plus)':'« jusqu’à juillet 2023 » (série jusqu’à 230731)')+'.</div>';
+  if(query.badSerial) h+='<div class="fiche bad"><b>N° de série non reconnu.</b> Format attendu : 12 chiffres commençant par la date de fabrication (AAMMJJ), par ex. 230516474183. L’IGGI n’utilise pas ce format. Aucun tri par date n’est appliqué.</div>';
+  if(query.serial) h+='<div class="fiche ok">Fabriqué le <b>'+query.serial.label+'</b> — LIFT et S PURE : seule la documentation <b>'+
+    (query.serial.after?'à partir du 01/08/2023':'jusqu’au 31/07/2023')+'</b> est affichée, avec les documents sans période indiquée.'+
+    (!query.types.length && !query.words.length ? '<br>Ajoutez le <b>code type à 3 chiffres</b> de la plaque pour cibler le modèle.' : '')+'</div>';
+  h+='<div id="periodNote"></div>';
   query.types.forEach(c=>{
     const [model,range,src,refs,codics,note]=CODES[c];
     const SRC={flux:'export atelier',doc:'doc officielle Laurastar',site:'laurastar.com',web:'manuel public, à confirmer','pièces':'déduit des pièces, à confirmer'};
@@ -477,11 +507,29 @@ function toggleTable(){
       Object.keys(CODES).sort().map(c=>'<tr data-c="'+c+'"><td><b>'+c+'</b></td><td>'+esc(CODES[c][0])+'</td><td>'+esc(CODES[c][1])+
       '</td><td>'+esc(CODES[c][4].split(' ').join(', '))+'</td></tr>').join('')+'</tbody></table>';
     t.onclick=e=>{ const tr=e.target.closest('tr[data-c]'); if(!tr) return; t.hidden=true;
-      clearAll(); qEl.value=tr.dataset.c; term=tr.dataset.c; render(); };
+      const keep=snEl.value; clearAll(); snEl.value=keep; qEl.value=tr.dataset.c; term=tr.dataset.c; render(); };
   }
   t.hidden=!t.hidden;
 }
 document.getElementById('codeBtn').addEventListener('click',toggleTable);
+
+/* ---------- Période de fabrication ---------- */
+const PERIOD_LABEL={before:'Série ≤ 230731', after:'Série ≥ 230801', all:'Sans période'};
+function periodBadge(it, showAll){ const p=periodOf(it);
+  if(!p && !showAll) return '';
+  return '<span class="per '+(p||'all')+'">'+PERIOD_LABEL[p||'all']+'</span>'; }
+function periodNote(shown){
+  const box=document.getElementById('periodNote'); if(!box) return;
+  const has=p=>shown.some(it=>periodOf(it)===p);
+  if(!query.period){
+    if(!query.badSerial && shown.length && has('before') && has('after')){
+      box.innerHTML='<div class="fiche warn"><b>⚠ Deux versions selon la date de fabrication : les pièces diffèrent.</b> Saisissez le n° de série avant de commander.<button type="button">Saisir le n° de série</button></div>';
+      box.querySelector('button').onclick=()=>{ snEl.focus(); snEl.scrollIntoView({block:'center'}); };
+    }
+  } else if(query.types.length && shown.length && !has('before') && !has('after')){
+    box.innerHTML='<div class="fiche">Aucune version par période pour ces résultats dans l’export SAVVY : le n° de série ne change pas la liste.</div>';
+  }
+}
 
 /* ---------- Rendu ---------- */
 function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
@@ -490,11 +538,12 @@ function hi(s){ const words=query.words; let out=esc(s);
 function fileRow(it, showCrumb){ const ec=extClass(it); const row=document.createElement('a');
   row.className='row'; row.href=linkOf(it); row.target='_blank'; row.rel='noopener';
   const tag = it.t?' · '+esc(it.t):'';
+  const badge = periodBadge(it, !!query.period);
   let sub;
   if(showCrumb){ sub='<b>'+esc(famLabel(it))+'</b>'+tag+' · '+hi(breadcrumb(it)); }
   else { sub=(it.fa?'<b>'+esc(it.fa)+'</b>':'') + (it.t?((it.fa?' · ':'')+esc(it.t)):''); }
   row.innerHTML='<div class="ext '+ec.c+'">'+ec.t+'</div>'+
-    '<div class="meta"><div class="nm">'+hi(it.n)+'</div><div class="bc">'+(sub||'&nbsp;')+'</div></div>'+
+    '<div class="meta"><div class="nm">'+hi(it.n)+'</div><div class="bc">'+badge+(sub||'&nbsp;')+'</div></div>'+
     '<div class="side">'+(it.d?'<span class="dt">'+it.d+'</span>':'')+'<span class="go">Ouvrir ↗</span></div>';
   return row; }
 
@@ -535,17 +584,24 @@ function renderFlat(){
   const res=document.createElement('span'); res.className='crres'; res.textContent='Résultats de recherche'; crumb.appendChild(res);
   const back=document.createElement('a'); back.className='cr crback'; back.textContent='← revenir aux dossiers'; back.onclick=clearAll; crumb.appendChild(back);
   const list=document.getElementById('list'); list.innerHTML=''; let n=0;
+  const shown=[];
+  const serialOnly = query.period && !query.types.length && !query.words.length && curFam==='all' && curDocType==='all' && curComp==='all';
   DATA.forEach(it=>{ if(it.f || it.n.startsWith('~$')) return;
     if(curFam!=='all' && it.fa!==curFam) return;
     if(curDocType!=='all' && it.t!==curDocType) return;
     if(curComp!=='all' && it.co!==curComp) return;
     const hay=(it.n+' '+breadcrumb(it)+' '+(it.fa||'')+' '+(it.t||'')).toLowerCase();
     if(!matches(it,hay)) return;
-    n++; list.appendChild(fileRow(it,true)); });
+    if(serialOnly && !periodOf(it)) return;
+    shown.push(it); });
+  if(query.period) shown.sort((a,b)=>(periodOf(a)?0:1)-(periodOf(b)?0:1));   /* la bonne période d'abord */
+  shown.forEach(it=>{ n++; list.appendChild(fileRow(it,true)); });
+  periodNote(shown);
   if(n===0) list.innerHTML='<div class="empty">'+(query.types.length?'Aucun document pour ce modèle dans l’export SAVVY avec ces critères.':'Aucun résultat. Essayez un autre filtre ou mot-clé.')+'</div>';
   const tot=DATA.filter(x=>x.f===0).length;
   document.getElementById('count').textContent = n+' fichier'+(n>1?'s':'')+' / '+tot;
 }
+snEl.addEventListener('input',()=>render());
 loadExcel();
 loadCodes();
 </script>
