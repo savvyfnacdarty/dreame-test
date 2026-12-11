@@ -91,6 +91,17 @@
   .crumb .crres{color:var(--muted);font-weight:600;}
   .crumb a.crback{margin-left:auto;color:var(--secondary);border:1px solid var(--secondary);}
   .crumb a.crback:hover{background:var(--secondary);color:#fff;}
+  .codebtn{margin-top:12px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.2);color:#3a2c15;font-weight:700;font-size:.8rem;padding:7px 14px;border-radius:20px;cursor:pointer;}
+  .fiche{background:#fff;border:1px solid var(--line);border-left:5px solid var(--primary);border-radius:12px;padding:12px 16px;margin-bottom:10px;font-size:.84rem;line-height:1.6;}
+  .fiche h3{font-size:1.05rem;}
+  .fiche .code{display:inline-block;background:var(--primary);color:#3a2c15;border-radius:6px;padding:0 8px;margin-right:8px;}
+  .fiche .mu{color:var(--muted);font-size:.76rem;}
+  .fiche a{color:#2a5699;font-weight:600;}
+  .tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;max-height:60vh;overflow-y:auto;}
+  .tablewrap table{width:100%;border-collapse:collapse;font-size:.8rem;}
+  .tablewrap th,.tablewrap td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);}
+  .tablewrap th{position:sticky;top:0;background:#fbf4ec;}
+  .tablewrap tbody tr{cursor:pointer;} .tablewrap tbody tr:hover{background:#fbf4ec;}
   .row.folder{cursor:pointer;}
   .row.folder:hover{border-color:var(--fold);box-shadow:0 3px 12px rgba(224,169,74,.22);}
   .row.folder .go{color:var(--fold);border-color:var(--fold);}
@@ -115,9 +126,10 @@
   <h2>Rechercher une pièce, un modèle, une référence</h2>
   <p>Éclatés, listes de pièces détachées et documents — liens directs vers le SharePoint SAVVY</p>
   <div class="searchwrap">
-    <input id="q" type="search" autocomplete="off" placeholder="Ex : S PURE, éclaté LIFT, 01575, spare part list SMART...">
+    <input id="q" type="search" autocomplete="off" placeholder="Code type (756), CODIC, n° de série, modèle…">
     <span class="ic">🔎</span>
   </div>
+  <button type="button" class="codebtn" id="codeBtn">Table des codes à 3 chiffres</button>
 </div>
 
 <main>
@@ -134,6 +146,8 @@
       <div class="stat"><div class="num" id="stFile">–</div><div class="lbl">Fichiers</div></div>
     </div>
   </div>
+  <div id="fiches"></div>
+  <div class="tablewrap" id="codeTable" hidden></div>
   <div class="chips" id="chips"></div>
   <div class="tools">
     <select id="fType" class="flt"><option value="all">Type : tous</option></select>
@@ -304,9 +318,174 @@ function clearAll(){ term=''; qEl.value=''; curFam='all'; curDocType='all'; curC
   [...chips.children].forEach(c=>c.classList.toggle('on',c.dataset.v==='all'));
   document.getElementById('fType').value='all'; document.getElementById('fComp').value='all'; render(); }
 
+/* ---------- Codes types à 3 chiffres ---------- */
+const CODES_FILE = "Laurastar/Laurastar_codes_types_et_date_fabrication.md";
+let CODES = {}, LINKS = {}, query = {types:[], words:[], period:null, serial:null};
+
+async function loadCodes(){
+  try{
+    const res = await fetch(CODES_FILE,{cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const blocks = [...(await res.text()).matchAll(/```json\s*([\s\S]*?)```/g)].map(m=>JSON.parse(m[1]));
+    CODES = blocks[0] || {}; LINKS = blocks[1] || {};
+  }catch(e){
+    document.getElementById('codeBtn').textContent = 'Table des codes indisponible ('+(e.message||e)+')';
+  }
+  const init = new URLSearchParams(location.search).get('q');
+  if(init){ qEl.value = init; }
+  term = qEl.value.trim().toLowerCase();
+  if(DATA.length) render();
+}
+
+/* Date AAMMJJ (n° de série) -> {label, after} */
+function readSerial(w){
+  const m = w.match(/^(\d{2})(\d{2})(\d{2})(\d{6})?$/); if(!m) return null;
+  const mm=+m[2], jj=+m[3]; if(mm<1||mm>12||jj<1||jj>31) return null;
+  return {label:m[3]+'/'+m[2]+'/20'+m[1], after:(m[1]+m[2]+m[3])>='230801'};
+}
+function parseQuery(){
+  const q = {types:[], words:[], period:null, serial:null};
+  term.split(/\s+/).filter(Boolean).forEach(w=>{
+    const ref = w.match(/^00[02]\.\d{4}\.(\d{3})$/);
+    if(ref && CODES[ref[1]]){ q.types.push(ref[1]); return; }
+    if(/^\d{3}$/.test(w) && CODES[w]){ q.types.push(w); return; }
+    if(/^\d{7}$/.test(w)){
+      const t = Object.keys(CODES).filter(k=>CODES[k][4].split(' ').includes(w));
+      if(t.length){ q.types.push(...t); return; }
+    }
+    const sn = readSerial(w);
+    if(sn){ q.serial = sn; q.period = sn.after?'after':'before'; return; }
+    q.words.push(w);
+  });
+  q.types = [...new Set(q.types)];
+  return q;
+}
+
+/* Les documents sont nommés par modèle : on retrouve le(s) modèle(s) d'un fichier */
+const LIFT_BASE=['500','501','505','510','511'];
+const LIFT_PLUS=['512','515','520','521','523','525','526','530'];
+const LIFT_XTRA=['535','536','540','542','545'];
+const S_ALL=['756','769','779'];
+const NAMED = {
+  '706':/\bmagic\b(?! ?(i-|s\d|x\d|evolution))/, '717':/\bmagic\b(?! ?(i-|s\d|x\d|evolution))/,
+  '740':/steamup ig5/, '741':/i-g5/, '745':/steamup g4/, '746':/evolution g4/,
+  '750':/\bs5a\b|\bi-s5\b/, '755':/magic s4\b/, '756':/\bs4[ae]\b/, '760':/premium s3\b/,
+  '765':/\bs6a\b|\bi-s6\b/, '766':/\bx1a?\b/, '767':/\bf1a\b/, '768':/\bi-f1\b/,
+  '770':/\bpulse\b/, '771':/\bpulse\b/, '772':/\bpulse\b/,
+  '775':/\bs7a?\b/, '776':/\bs7e\b/, '777':/\bx2a?\b/, '778':/\bf2a?\b/
+};
+function liftTypes(levels){
+  for(const l of levels){
+    if(!/\blift/.test(l)) continue;
+    if(/lift range|gamme lift/.test(l)) return [...LIFT_BASE,...LIFT_PLUS,...LIFT_XTRA];
+    const out=[];
+    if(/\blift\b(?! ?(\+|plus|xtra))/.test(l)) out.push(...LIFT_BASE);
+    if(/\blift ?(\+|plus)/.test(l)) out.push(...LIFT_PLUS);
+    if(/\blift xtra/.test(l)) out.push(...LIFT_XTRA);
+    return out;
+  }
+  return [];
+}
+function sTypes(levels){
+  const all = levels.join(' / ');
+  const inSfolder = /s pure|laurastar s, s plus|\bs range\b|gamme s\b/.test(all) || /laurastar s\b/.test(all);
+  if(!inSfolder) return [];
+  for(const l of levels){
+    if(/s pure, s pure plus|laurastar s, s plus|s range|gamme s\b/.test(l)) return S_ALL;
+    const out=[];
+    if(/\bs pure\b(?! (plus|xtra))|laurastar s\b(?![ _](plus|xtra))/.test(l)) out.push('756');
+    if(/\bs(\/s)? (pure )?plus\b/.test(l)) out.push('769');
+    if(/\bxtra\b/.test(l)) out.push('779');
+    if(out.length) return out;
+  }
+  return S_ALL;
+}
+function smartTypes(levels){
+  const map={u:'800',m:'805',i:'810','1980':'815',d:'820'};
+  for(const l of levels){
+    if(!/\bsmart\b/.test(l)) continue;
+    const out=[];
+    const re=/\bsmart (u|m|i|d|1980)\b((?: ?(?:and|,|&|\/| ) ?(?:smart )?(?:u|m|i|d|1980)\b)*)/g;
+    let m; while((m=re.exec(l))){ (m[1]+' '+m[2]).split(/[^a-z0-9]+/).forEach(x=>{ if(map[x]) out.push(map[x]); }); }
+    if(out.length) return out;
+    return Object.values(map);
+  }
+  return [];
+}
+function typesOf(it){
+  if(it.ty) return it.ty;
+  const norm = s=>s.toLowerCase().replace(/_/g,' ').replace(/\s+/g,' ');
+  const segs = relOf(it.p).split('/').filter(Boolean);
+  const levels = [it.n, ...segs.reverse()].map(norm);   /* du plus précis au plus général */
+  const set = new Set();
+  /* dossier nommé par code(s), ex. « 756 Laurastar S4E », « 723-725-728 » */
+  const folder = levels.slice(1).find(l=>/^[5-8]\d\d(?!\d)/.test(l));
+  if(folder){ (folder.match(/^[5-8]\d\d(?:-[5-8]\d\d)*/)[0]).split('-').forEach(c=>set.add(c)); }
+  else {
+    /* code isolé dans le nom du fichier */
+    (levels[0].match(/(?<![0-9a-z.])[5-8]\d\d(?![0-9a-z])/g)||[]).forEach(c=>{ if(CODES[c]) set.add(c); });
+    const all = levels.join(' / ');
+    liftTypes(levels).forEach(c=>set.add(c));
+    if(!/\blift\b/.test(levels[0])) sTypes(levels).forEach(c=>set.add(c));
+    smartTypes(levels).forEach(c=>set.add(c));
+    for(const [c,rx] of Object.entries(NAMED)){ if(rx.test(levels[0])) set.add(c); }
+    if(/\bgo\b|goplus/.test(all)){ set.add('784'); set.add('785'); }
+    if(/\bizzi\b/.test(all)){
+      if(/cart/.test(levels[0])) set.add('890');
+      else { set.add('585'); if(!/izzi plus/.test(levels[0]+' '+levels[1]) || /izzi (&|and) izzi/.test(all)) set.add('580'); }
+    }
+    if(/\biggi\b/.test(all)) set.add('600');
+    if(/\baura\b/.test(all)) set.add('610');
+    if(/\bcarts?\b/.test(all)) set.add('890');
+    if(/tools for repair/.test(all)) set.add('850');
+  }
+  return (it.ty = [...set]);
+}
+function periodOf(it){
+  const s = (it.p+'/'+it.n).toLowerCase().replace(/_/g,' ');
+  if(/up to (the 31st of )?july 2023|230731|up to july|jusqu.{0,25}(juillet|ao[uû]t) 2023/.test(s)) return 'before';
+  if(/from (the 1st of )?august 2023|230801|[aà] partir d.{0,12}ao[uû]t 2023/.test(s)) return 'after';
+  return null;
+}
+function matches(it, hay){
+  if(query.types.length && !typesOf(it).some(t=>query.types.includes(t))) return false;
+  if(query.period){ const p=periodOf(it); if(p && p!==query.period) return false; }
+  return query.words.every(w=>hay.includes(w));
+}
+
+function renderFiches(){
+  const box=document.getElementById('fiches'); let h='';
+  if(query.serial) h+='<div class="fiche">Fabriqué le <b>'+query.serial.label+'</b> — documents LIFT / S PURE '+
+    (query.serial.after?'« à partir d’août 2023 » (série 230801 et plus)':'« jusqu’à juillet 2023 » (série jusqu’à 230731)')+'.</div>';
+  query.types.forEach(c=>{
+    const [model,range,src,refs,codics,note]=CODES[c];
+    const SRC={flux:'export atelier',doc:'doc officielle Laurastar',site:'laurastar.com',web:'manuel public, à confirmer','pièces':'déduit des pièces, à confirmer'};
+    h+='<div class="fiche"><h3><span class="code">'+c+'</span>'+esc(model)+'</h3>'+
+      'Gamme : <b>'+esc(range)+'</b>'+(codics?' · CODIC : <b>'+esc(codics.split(' ').join(', '))+'</b>':'')+
+      (refs?'<br>Réf. produit : '+esc(refs.split(' ').join(', ')):'')+
+      (note?'<br>'+esc(note):'')+
+      '<br><span class="mu">Source : '+esc(SRC[src]||src)+'</span>'+
+      (LINKS[c]?' · <a target="_blank" rel="noopener" href="https://www.laurastar.com/'+encPath(LINKS[c])+'.html">Page laurastar.com ↗</a>':'')+
+      '</div>';
+  });
+  box.innerHTML=h;
+}
+function toggleTable(){
+  const t=document.getElementById('codeTable');
+  if(!t.innerHTML){
+    t.innerHTML='<table><thead><tr><th>Code</th><th>Modèle</th><th>Gamme</th><th>CODIC</th></tr></thead><tbody>'+
+      Object.keys(CODES).sort().map(c=>'<tr data-c="'+c+'"><td><b>'+c+'</b></td><td>'+esc(CODES[c][0])+'</td><td>'+esc(CODES[c][1])+
+      '</td><td>'+esc(CODES[c][4].split(' ').join(', '))+'</td></tr>').join('')+'</tbody></table>';
+    t.onclick=e=>{ const tr=e.target.closest('tr[data-c]'); if(!tr) return; t.hidden=true;
+      clearAll(); qEl.value=tr.dataset.c; term=tr.dataset.c; render(); };
+  }
+  t.hidden=!t.hidden;
+}
+document.getElementById('codeBtn').addEventListener('click',toggleTable);
+
 /* ---------- Rendu ---------- */
 function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
-function hi(s){ if(!term) return esc(s); const words=term.split(/\s+/).filter(Boolean); let out=esc(s);
+function hi(s){ const words=query.words; let out=esc(s);
   words.forEach(w=>{ const rx=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'); out=out.replace(rx,'<mark>$1</mark>'); }); return out; }
 function fileRow(it, showCrumb){ const ec=extClass(it); const row=document.createElement('a');
   row.className='row'; row.href=linkOf(it); row.target='_blank'; row.rel='noopener';
@@ -319,7 +498,7 @@ function fileRow(it, showCrumb){ const ec=extClass(it); const row=document.creat
     '<div class="side">'+(it.d?'<span class="dt">'+it.d+'</span>':'')+'<span class="go">Ouvrir ↗</span></div>';
   return row; }
 
-function render(){ filtersActive() ? renderFlat() : renderBrowse(); }
+function render(){ query=parseQuery(); renderFiches(); filtersActive() ? renderFlat() : renderBrowse(); }
 
 function renderCrumb(){ const crumb=document.getElementById('crumb'); crumb.innerHTML='';
   const mk=(label,rel)=>{ const a=document.createElement('a'); a.className='cr'; a.textContent=label;
@@ -355,20 +534,20 @@ function renderFlat(){
   const sep=document.createElement('span'); sep.className='crsep'; sep.textContent=' / '; crumb.appendChild(sep);
   const res=document.createElement('span'); res.className='crres'; res.textContent='Résultats de recherche'; crumb.appendChild(res);
   const back=document.createElement('a'); back.className='cr crback'; back.textContent='← revenir aux dossiers'; back.onclick=clearAll; crumb.appendChild(back);
-  const words=term.split(/\s+/).filter(Boolean);
   const list=document.getElementById('list'); list.innerHTML=''; let n=0;
-  DATA.forEach(it=>{ if(it.f) return;
+  DATA.forEach(it=>{ if(it.f || it.n.startsWith('~$')) return;
     if(curFam!=='all' && it.fa!==curFam) return;
     if(curDocType!=='all' && it.t!==curDocType) return;
     if(curComp!=='all' && it.co!==curComp) return;
     const hay=(it.n+' '+breadcrumb(it)+' '+(it.fa||'')+' '+(it.t||'')).toLowerCase();
-    if(words.length && !words.every(w=>hay.includes(w))) return;
+    if(!matches(it,hay)) return;
     n++; list.appendChild(fileRow(it,true)); });
-  if(n===0) list.innerHTML='<div class="empty">Aucun résultat. Essayez un autre filtre ou mot-clé.</div>';
+  if(n===0) list.innerHTML='<div class="empty">'+(query.types.length?'Aucun document pour ce modèle dans l’export SAVVY avec ces critères.':'Aucun résultat. Essayez un autre filtre ou mot-clé.')+'</div>';
   const tot=DATA.filter(x=>x.f===0).length;
   document.getElementById('count').textContent = n+' fichier'+(n>1?'s':'')+' / '+tot;
 }
 loadExcel();
+loadCodes();
 </script>
 </body>
 </html>
