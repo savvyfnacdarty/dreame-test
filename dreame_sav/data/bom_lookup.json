@@ -1,7 +1,7 @@
 {
  "source": "https://docs.google.com/spreadsheets/d/15u69yfrqn3HqEwoemv8_UUgd-74wPeFdJhsD0YMc4dQ/edit",
  "sheetId": "15u69yfrqn3HqEwoemv8_UUgd-74wPeFdJhsD0YMc4dQ",
- "generated": "2026-11-16",
+ "generated": "2026-12-11",
  "families": [
   {
    "name": "Robot Vacuum",
@@ -70,6 +70,10 @@
      {
       "t": "Diagnosis system release.pptx",
       "u": "https://docs.google.com/presentation/d/1VBg3ZcdWajEcGVRR1VStHEyVUuuv1svG/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+     },
+     {
+      "t": "Dreame Error Code Repair Guide-English.xlsx",
+      "u": "https://docs.google.com/spreadsheets/d/1cywonbdY9TpbaTcZcdEzQfd1fv2fBZgd/edit?rtpof=true&gid=1919706099#gid=1919706099"
      }
     ],
     "extra": []
@@ -349,8 +353,8 @@
      ],
      "bom": [
       {
-       "t": "新模版【西南欧】P50 Ultra 2519A Spare Parts BOM list V1.1.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/1XeqREuxj6kBBOMucS-LwLTFApSatVkKY/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+       "t": "新模版【西南欧】P50 Ultra 2519 Spare Parts BOM list V1.2.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/151ZBbIze54GcJMwHo6q1uz22m095VFbm/edit?gid=543130240#gid=543130240"
       }
      ],
      "repair": [
@@ -396,8 +400,8 @@
      ],
      "bom": [
       {
-       "t": "新模板【西南欧】Z50 Ultra_R2430 Spare Parts BOM List V1.4.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/14TEUr6pDG9sQBSDgmL1mC-HISzSL4IKa/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+       "t": "新模板【西南欧】Z50 Ultra_R2430 Spare Parts BOM List V1.4_浮动图.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1oOePA89ErVty_aqbo9lUIkN_NDVB3kiC/edit?gid=226564820#gid=226564820"
       }
      ],
      "repair": [
@@ -439,8 +443,8 @@
      ],
      "bom": [
       {
-       "t": "新模板【西南欧】L40s Pro Ulra_R9419_Spare_Parts_BOM_List_V2.1.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/1uUnXalJI9yzJ7NSgr74qIoXVw7TyFi66/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+       "t": "新模板【西南欧】L40s Pro Ulra_R9419_Spare_Parts_BOM_List_V2.2.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1dGPKSxxNk4iwIEYjjiXAZhUnI2m0g4dN/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
       }
      ],
      "repair": [
@@ -700,8 +704,8 @@
      ],
      "bom": [
       {
-       "t": "新模板【西南欧】Dreame MatriX10 Ultra R2513 Spare Parts BOM List V1.2浮动图.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/1VXDBl5e1kV1n6aEQR9EoORKMvXpTiVQs/edit?gid=245861744#gid=245861744"
+       "t": "新模板【西南欧】Dreame MatriX10 Ultra R2513 Spare Parts BOM List V1.3浮动图.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1yrhwnJTHv2PZADhTVFd_GP7cYtut-90F/edit?gid=453101823#gid=453101823"
       }
      ],
      "repair": [
@@ -876,8 +880,8 @@
      ],
      "bom": [
       {
-       "t": "新模板【西南欧】L10s Ultra Gen3_R5023 Spare Parts BOM List 1.6.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/1Z0AvARu3K0gVh59WGRuPSjL2f8iSteuJ/edit?usp=drive_web&ouid=105729334306758008218&rtpof=true"
+       "t": "新模板【西南欧】L10s Ultra Gen3_R5023 Spare Parts BOM List 1.8.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1gZXTzhlc_w57hhXh7kP5Be8DVYqdHcYi/edit?gid=534088351#gid=534088351"
       }
      ],
      "repair": [
@@ -1095,8 +1099,8 @@
      ],
      "bom": [
       {
-       "t": "新模板【西南欧】L50s Pro Ultra&L50s Pro Ultra Complete_R5039 Spare Parts BOM List V1.6.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/1jw0Hw6jw6FnTICL7icTdvv2DsXN4xj-T/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+       "t": "新模板【西南欧】L50s Pro Ultra&L50s Pro Ultra Complete_R5039 Spare Parts BOM List V1.7.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1wdNEKl4nQzdG8nUo0LixHgvE5VeoYeMs/edit?gid=1577397051#gid=1577397051"
       }
      ],
      "repair": [
@@ -1346,7 +1350,7 @@
      "bom": [
       {
        "t": "新模板【西南欧】X50 Ultra Complete 降本版_R5048 Spare Parts BOM List 1.2.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/1I9GB2SD-miNZP1zwyCoJX5AY5Egcq0bl/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+       "u": "https://docs.google.com/spreadsheets/d/1ZSxquqFMPDUpmyaNbBqucoUWCGJPKtE2/edit?gid=941944304#gid=941944304"
       }
      ],
      "repair": [
@@ -2562,7 +2566,12 @@
        "u": "https://drive.google.com/drive/folders/17ju6lF71P-4WBChAemOlAyxc8OmxA5xv?usp=drive_link"
       }
      ],
-     "notif": [],
+     "notif": [
+      {
+       "t": "MOVA E20 IMU calibration failure solutions.pptx",
+       "u": "https://docs.google.com/presentation/d/16E7w7fcnLLtiHGW_q_BiP8qwTtRqLrr5/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+      }
+     ],
      "extra": []
     },
     {
@@ -2599,7 +2608,12 @@
        "u": "https://drive.google.com/drive/folders/1kYALUuUzEVd_XH3DTxwLHfhc2C-cb1dD?usp=drive_link"
       }
      ],
-     "notif": [],
+     "notif": [
+      {
+       "t": "MOVA E20 IMU calibration failure solutions.pptx",
+       "u": "https://docs.google.com/presentation/d/16E7w7fcnLLtiHGW_q_BiP8qwTtRqLrr5/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+      }
+     ],
      "extra": []
     },
     {
@@ -4111,7 +4125,12 @@
        "u": "https://drive.google.com/drive/folders/1Ya0JBaota95hqZbrHIRrmbTSfA09rJPA?usp=drive_link"
       }
      ],
-     "notif": [],
+     "notif": [
+      {
+       "t": "MOVA E20 IMU calibration failure solutions.pptx",
+       "u": "https://docs.google.com/presentation/d/16E7w7fcnLLtiHGW_q_BiP8qwTtRqLrr5/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+      }
+     ],
      "extra": []
     },
     {
@@ -4182,8 +4201,8 @@
      ],
      "bom": [
       {
-       "t": "【西南欧】D20 Pro Plus-9383CM_R9537 Spare Parts BOM List V1.2.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/1aaZs1dww9KM2Llf5yBMYxqKNtHXJHcTp/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+       "t": "【西南欧】D20 Pro Plus-9383CM_R9537 Spare Parts BOM List V1.3.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1C2hvTHxdfYP1hxhMkgNkG6PDC2h-2mLi/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
       }
      ],
      "repair": [],
@@ -4283,7 +4302,7 @@
      "brand": "",
      "cat": "",
      "model": [
-      "MOVA V70 Ultra Complete"
+      "MOVA V70 Ultra Complete X"
      ],
      "project": [
       "R5979A",
@@ -4467,7 +4486,7 @@
      "bom": [
       {
        "t": "新模板【西南欧】Mova E50 Ultra R6709 Spare Parts BOM List V1.2.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/1nxK1sbEscOOYppDZp1MK3g-n4pwLEVUu/edit?gid=67939933#gid=67939933"
+       "u": "https://docs.google.com/spreadsheets/d/1P7zvpARUlT6RzuWHYKoF5RKQ39N0pkHW/edit?gid=1227227506#gid=1227227506"
       }
      ],
      "repair": [],
@@ -4512,14 +4531,14 @@
       "L50s Pro Ultra-A"
      ],
      "project": [
-      "502KA",
-      "502KH",
-      "502KD",
-      "502KL",
-      "502KY",
-      "502KW",
-      "502K1",
-      "502K2"
+      "R502KA",
+      "R502KH",
+      "R502KD",
+      "R502KL",
+      "R502KY",
+      "R502KW",
+      "R502K1",
+      "R502K2"
      ],
      "bom": [
       {
@@ -4693,6 +4712,32 @@
       }
      ],
      "notif": [],
+     "extra": []
+    },
+    {
+     "no": "",
+     "brand": "",
+     "cat": "",
+     "model": [
+      "Mova E20"
+     ],
+     "project": [
+      "R2458A",
+      "R2458H"
+     ],
+     "bom": [
+      {
+       "t": "西南欧版R2458A和R2458H Spare Parts BOM List V1.1.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1ml6JaJUljE3530bQFV38jILCrZJV7vF_/edit?gid=1345481735#gid=1345481735"
+      }
+     ],
+     "repair": [],
+     "notif": [
+      {
+       "t": "MOVA E20 IMU calibration failure solutions.pptx",
+       "u": "https://docs.google.com/presentation/d/16E7w7fcnLLtiHGW_q_BiP8qwTtRqLrr5/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+      }
+     ],
      "extra": []
     }
    ]
@@ -5045,8 +5090,8 @@
      ],
      "bom": [
       {
-       "t": "H15 Pro Heat_W2449E&G&B&L Spare Parts BOM List_V1.5.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/18ukOppADFMM-ZsXlDEPoeDnFWemRpRwS/edit?usp=drive_web&ouid=105729334306758008218&rtpof=true"
+       "t": "H15 Pro Heat_W2449E&G&B&L Spare Parts BOM List_V1.6.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1GFn-y17QMwT21PP3BfmYjlZh4IWIvsbJ/edit?usp=drive_web&ouid=105729334306758008218&rtpof=true"
       }
      ],
      "repair": [
@@ -5087,6 +5132,10 @@
       {
        "t": "H15 Pro Heat Pressure-Relief Valve Removal & Heat Boiler Difference.pptx",
        "u": "https://docs.google.com/presentation/d/1xqfCftkBu28M8m1_4RZNZFAaMPKybLtl/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+      },
+      {
+       "t": "H15 Pro Heat Dirty Water Tank Version Difference.pptx",
+       "u": "https://docs.google.com/presentation/d/1NyyVYjVxXmIT7f25uEra5hZDEq7nRpkq/edit?usp=drive_web&ouid=105729334306758008218&rtpof=true"
       }
      ],
      "extra": []
@@ -5103,8 +5152,8 @@
      ],
      "bom": [
       {
-       "t": "H15 Pro Heat_W2449E&G&B&L Spare Parts BOM List_V1.5.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/18ukOppADFMM-ZsXlDEPoeDnFWemRpRwS/edit?usp=drive_web&ouid=105729334306758008218&rtpof=true"
+       "t": "H15 Pro Heat_W2449E&G&B&L Spare Parts BOM List_V1.6.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1GFn-y17QMwT21PP3BfmYjlZh4IWIvsbJ/edit?usp=drive_web&ouid=105729334306758008218&rtpof=true"
       }
      ],
      "repair": [
@@ -5658,8 +5707,8 @@
      ],
      "bom": [
       {
-       "t": "M12_W2212_Spare Parts BOM List.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/10WSSZ5nt-_e-EHM1o7ac0cBD2zJG7vEv/edit?usp=drive_web&ouid=105729334306758008218&rtpof=true"
+       "t": "M12_W2212_Spare Parts BOM List_V1.1.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1HeIkWaZlN1tyQue94R1kCE3QT_aBqCSX/edit?gid=469434587#gid=469434587"
       }
      ],
      "repair": [
@@ -5682,6 +5731,10 @@
       {
        "t": "User Manual",
        "u": "https://drive.google.com/drive/folders/1AST90H5KevLg8AUL-CJXnlwhkwlLNVl4?usp=drive_link"
+      },
+      {
+       "t": "M12 Dual Handheld Vacuum and Connection Board Thimble Compatibility.pptx",
+       "u": "https://docs.google.com/presentation/d/1A8_lnnguVJuB5GivVGDh-88de4_Txu3W/edit?slide=id.p3#slide=id.p3"
       }
      ],
      "notif": [],
@@ -5853,8 +5906,8 @@
      ],
      "bom": [
       {
-       "t": "H12 S_W2325D_Spare Parts BOM List_V1.4xlsx.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/1lpKfwURfOXEa9CGqjYF4tVSZQCSuw05m/edit?usp=drive_web&ouid=105729334306758008218&rtpof=true"
+       "t": "H12 S_W2325D_Spare Parts BOM List_V1.5.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1V0-iIWeAxYnMEaXzP0rOkJZ3FAmflyZv/edit?gid=2147257654#gid=2147257654"
       }
      ],
      "repair": [
@@ -5863,7 +5916,12 @@
        "u": "https://drive.google.com/drive/folders/1L35MOnyKHS_i0La0hgy0RYEneHnBzb2X?usp=drive_link"
       }
      ],
-     "notif": [],
+     "notif": [
+      {
+       "t": "H12 S Main Board and Water Pump Compatibility.pptx",
+       "u": "https://docs.google.com/presentation/d/1pQxk1GMzOr2L0G4D3wWDOIqYmOFxzKGu/edit?slide=id.p1#slide=id.p1"
+      }
+     ],
      "extra": []
     },
     {
@@ -6434,8 +6492,8 @@
      ],
      "bom": [
       {
-       "t": "H15 Heat_W2627 Spare Parts BOM List_V1.0.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/1oyYb14mjkkBD2vnH6YE577vnFSV9Pztr/edit?usp=sharing&ouid=105729334306758008218&rtpof=true&sd=true"
+       "t": "H15 Heat_W2627 Spare Parts BOM List_V1.1.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1Sd29xaLJPOvVkt7clz5T2vUCvPVX_t3L/edit?usp=drive_web&ouid=105729334306758008218&rtpof=true"
       }
      ],
      "repair": [],
@@ -9622,11 +9680,16 @@
      ],
      "bom": [
       {
-       "t": "C1&C1station_Spare Parts BOM List V2.0.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/1t-bZ52npaUmqkM0yB2sfadqg291hEPCc/edit?rtpof=true"
+       "t": "G2419 C1&C1station Spare Parts BOM List V1.5.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1V85Bn0WcaKkQypKtYsrwmLiy57OmV-1e/edit?gid=755098646#gid=755098646"
       }
      ],
-     "repair": [],
+     "repair": [
+      {
+       "t": "Disassembly video.mp4",
+       "u": "https://drive.google.com/file/d/1Xj4Y_4NuueCHa2cZPJkWq5yk2QqCNVv4/view?usp=drive_link"
+      }
+     ],
      "notif": [],
      "extra": []
     },
@@ -9647,11 +9710,16 @@
      ],
      "bom": [
       {
-       "t": "G2558_C1stationS Spare Parts BOM List.xlsx",
-       "u": "https://docs.google.com/spreadsheets/d/11B__rsWrejzS3fhitRp8x9b1d76GlAXc/edit?usp=drive_link&ouid=105729334306758008218&rtpof=true&sd=true"
+       "t": "G2558 C1stationS Spare Parts BOM List V1.5.xlsx",
+       "u": "https://docs.google.com/spreadsheets/d/1Mca-4D-Wd065TFbGeGN6pc8jWgOVv69N/edit?gid=2005129636#gid=2005129636"
       }
      ],
-     "repair": [],
+     "repair": [
+      {
+       "t": "Disassembly video.mp4",
+       "u": "https://drive.google.com/file/d/1Xj4Y_4NuueCHa2cZPJkWq5yk2QqCNVv4/view?usp=drive_link"
+      }
+     ],
      "notif": [],
      "extra": []
     },
