@@ -17,6 +17,7 @@ body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:#F3F4F6;color:
 .fdtop-right{margin-left:auto}
 main{max-width:720px;margin:0 auto;padding:24px 16px 60px}
 h1{font-size:22px;margin-bottom:4px}
+.marque{font-size:15px;margin:22px 0 10px}
 .sub{color:#6B7280;font-size:14px;margin-bottom:18px}
 .card{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px;margin-bottom:14px}
 .card h2{font-size:16px;margin-bottom:6px}
@@ -35,6 +36,8 @@ h1{font-size:22px;margin-bottom:4px}
 button{padding:9px 20px;background:#2669C2;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
 .hidden{display:none}
+#rr-direct{margin-top:16px;border-top:1px solid #E5E7EB;padding-top:14px}
+#rr-direct .ou{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -44,10 +47,11 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 <main>
   <h1>Administration</h1>
-  <p class="sub">Mises à jour Dreame : déposer le fichier, contrôler les chiffres, publier.</p>
+  <p class="sub">Mises à jour Dreame et Roborock : déposer le fichier, contrôler les chiffres, publier.</p>
   <div id="etat" class="res info">Vérification de vos droits…</div>
 
   <div id="outils" class="hidden">
+    <h2 class="marque">Dreame</h2>
     <section class="card" id="c-drive">
       <h2>1. Export Drive</h2>
       <p>Fichier <b>Export_GEM_TV_Drive.xlsx</b> joint au mail « Extraction Drive terminée » du lundi.</p>
@@ -66,6 +70,58 @@ button:disabled{opacity:.45;cursor:default}
       <h2>2. Recherche BOM</h2>
       <p>Ouvrir le <a href="https://docs.google.com/spreadsheets/d/15u69yfrqn3HqEwoemv8_UUgd-74wPeFdJhsD0YMc4dQ/edit" target="_blank" rel="noopener">Google Sheet BOM Quick Lookup</a>, puis <b>Fichier → Télécharger → Page web (.zip)</b>.</p>
       <label class="drop">Glisser le .zip ici ou cliquer pour le choisir<input type="file" accept=".zip"></label>
+      <div class="res"></div>
+      <div class="pub hidden">
+        <label><input type="checkbox" class="test" checked> Hub test</label>
+        <label><input type="checkbox" class="off"> Hub officiel</label>
+        <label class="force hidden"><input type="checkbox" class="forcer"> Publier malgré l'alerte</label>
+        <button>Publier</button>
+      </div>
+      <div class="res journal"></div>
+    </section>
+
+    <h2 class="marque">Roborock</h2>
+    <section class="card" id="c-rr-docs">
+      <h2>3. Documentation Drive</h2>
+      <p>Fichier <b>FRoborock - Docs RR - FNAC DARTY - Suivi ajout.xlsx</b> (export de la liste des documents du Drive).</p>
+      <label class="drop">Glisser le .xlsx ici ou cliquer pour le choisir<input type="file" accept=".xlsx"></label>
+      <div class="res"></div>
+      <div class="pub hidden">
+        <label><input type="checkbox" class="test" checked> Hub test</label>
+        <label><input type="checkbox" class="off"> Hub officiel</label>
+        <label class="force hidden"><input type="checkbox" class="forcer"> Publier malgré l'alerte</label>
+        <button>Publier</button>
+      </div>
+      <div class="res journal"></div>
+          <div id="rr-direct">
+        <p class="ou"><b>Ou sans fichier :</b> publier le dernier export du script Google.</p>
+        <div class="pub">
+          <label><input type="checkbox" class="d-test" checked> Hub test</label>
+          <label><input type="checkbox" class="d-off"> Hub officiel</label>
+          <button disabled>Publier le dernier export</button>
+        </div>
+        <div class="res d-journal"></div>
+      </div>
+</section>
+
+    <section class="card" id="c-rr-bom">
+      <h2>4. Pièces détachées (BoM)</h2>
+      <p>Fichier <b>Service BoM-CE-FnacDarty.xlsx</b> (préfixes SN, versions et pièces).</p>
+      <label class="drop">Glisser le .xlsx ici ou cliquer pour le choisir<input type="file" accept=".xlsx"></label>
+      <div class="res"></div>
+      <div class="pub hidden">
+        <label><input type="checkbox" class="test" checked> Hub test</label>
+        <label><input type="checkbox" class="off"> Hub officiel</label>
+        <label class="force hidden"><input type="checkbox" class="forcer"> Publier malgré l'alerte</label>
+        <button>Publier</button>
+      </div>
+      <div class="res journal"></div>
+    </section>
+
+    <section class="card" id="c-rr-cal">
+      <h2>5. Calibrage</h2>
+      <p>Ouvrir le <a href="https://docs.google.com/spreadsheets/d/1AntDlxEj1o9k-bI-XE6TU8gsaN0BG1kF/edit" target="_blank" rel="noopener">Google Sheet FR-FD-Calibration</a>, puis <b>Fichier → Télécharger → Microsoft Excel (.xlsx)</b>.</p>
+      <label class="drop">Glisser le .xlsx ici ou cliquer pour le choisir<input type="file" accept=".xlsx"></label>
       <div class="res"></div>
       <div class="pub hidden">
         <label><input type="checkbox" class="test" checked> Hub test</label>
@@ -284,6 +340,104 @@ async function preparerBom(fichier) {
   };
 }
 
+/* ---------- Roborock (mêmes lectures que roborock.html et roborock_calibrage.html) ---------- */
+const texte = v => String(v ?? "").trim();
+function lireDocsRR(wb) {
+  const tout = lignesDe(wb, "Export");
+  if (!tout.length || tout[0].slice(0, 4).join("|") !== "Chemin|Nom|Type|Lien")
+    throw new Error("Ce n'est pas le bon fichier : onglet « Export » avec les colonnes Chemin, Nom, Type, Lien attendu.");
+  if (lignesDe(wb, "_export_queue").length) throw new Error("L'export Google n'était pas terminé. Attendre la fin puis retélécharger.");
+  const lignes = tout.slice(1).map(l => [0, 1, 2].map(i => texte(l[i])));
+  const racine = (lignes.find(l => /^dossier.*racine/i.test(l[2])) || [])[1] || "";
+  // Chaque constructeur a son export : on refuse celui d'une autre marque
+  if (!/docs rr/i.test(racine)) throw new Error("Ce n'est pas l'export Roborock (dossier racine « " + (racine || "absent") + " »).");
+  const sautes = Math.max(0, lignesDe(wb, "_export_skips").length - 1);
+  return {
+    comptes: {
+      "Dossiers produit": new Set(lignes.filter(l => l[0] === racine && /^dossier/i.test(l[2])).map(l => l[1])).size,
+      "Fichiers": lignes.filter(l => /^fichier/i.test(l[2])).length
+    },
+    note: sautes ? "Attention : " + sautes + " dossier(s) inaccessible(s) au script Google." : ""
+  };
+}
+function lireBomRR(wb) {
+  for (const nom of wb.SheetNames) {
+    const lignes = lignesDe(wb, nom);
+    for (let i = 0; i < Math.min(lignes.length, 5); i++) {
+      const tetes = lignes[i].map(h => String(h).toLowerCase());
+      const col = cle => tetes.findIndex(h => h.includes(cle));
+      const sn = col("sn prefix"), piece = col("part no"), modele = col("product model");
+      if (sn < 0) continue;
+      if (piece < 0 || modele < 0) throw new Error("Colonnes « Part No. » ou « Product Model » introuvables.");
+      const corps = lignes.slice(i + 1).filter(l => texte(l[sn]));
+      return { comptes: {
+        "Préfixes SN": new Set(corps.map(l => texte(l[sn]))).size,
+        "Lignes de pièces": corps.filter(l => texte(l[piece])).length
+      } };
+    }
+  }
+  throw new Error("Colonne « SN Prefix » introuvable : ce n'est pas le fichier Service BoM.");
+}
+function lireCalibrageRR(wb) {
+  const onglet = motif => {
+    const nom = wb.SheetNames.find(n => motif.test(n.toLowerCase()));
+    return nom ? lignesDe(wb, nom) : [];
+  };
+  const liste = onglet(/liste des mod/);
+  const tete = liste.findIndex(l => /^s[ée]ries/i.test(texte(l[0])));
+  if (tete < 0) throw new Error("Onglet « Liste des modèles » (ligne « Séries ») introuvable : ce n'est pas le fichier de calibrage.");
+  const modeles = liste.slice(tete + 1).filter(l => texte(l[1]));
+  return { comptes: {
+    "Modèles": modeles.length,
+    "Modèles avec guide": modeles.filter(l => texte(l[8])).length,
+    "Lignes de notes": onglet(/notes de calibration/).length,
+    "Lignes environnement": onglet(/environnement/).length,
+    "Lignes gyroscope balai": onglet(/gyroscope/).length
+  } };
+}
+function preparerRR(rel, prefixe, lire) {
+  return async fichier => {
+    const octets = new Uint8Array(await fichier.arrayBuffer());
+    const neuf = lire(XLSX.read(octets, { type: "array" }));
+    const ligne = await lireEnLigne(DEPOTS.off, rel);
+    const ancien = ligne.octets ? lire(XLSX.read(ligne.octets, { type: "array" })) : null;
+    const identique = !!ligne.sha && ligne.sha === await shaGit(octets);
+    const noms = Object.keys(neuf.comptes);
+    const alerte = noms.some(n => !neuf.comptes[n] || (ancien && neuf.comptes[n] < ancien.comptes[n] * (1 - BAISSE_MAX)));
+    return {
+      octets, alerte, prefixe, rel,
+      resume: noms.map(n => n + " : <b>" + neuf.comptes[n] + "</b>" + (ancien ? " (hub officiel : " + ancien.comptes[n] + ")" : "")).join("<br>") +
+        (identique ? "<br>Fichier identique à celui du hub officiel." : "") +
+        (neuf.note ? "<br>" + neuf.note : "") +
+        (alerte ? "<br><b>Alerte : le contenu a fortement diminué ou un onglet est vide.</b>" : "")
+    };
+  };
+}
+
+/* ---------- Publication directe par le script Google Roborock ---------- */
+function brancherDirect(url, cle) {
+  const bloc = $("#rr-direct"), bouton = $("button", bloc), journal = $(".d-journal", bloc);
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) || !cle)
+    return dire(journal, "info", "Pas encore configuré : ajouter les champs roborockUrl et roborockCle au document hubSecrets/github.");
+  bouton.disabled = false;
+  bouton.addEventListener("click", async () => {
+    const test = $(".d-test", bloc).checked, off = $(".d-off", bloc).checked;
+    if (!test && !off) return dire(journal, "warn", "Cocher au moins un hub.");
+    if (off && !confirm("Publier sur le hub OFFICIEL ?")) return;
+    bouton.disabled = true;
+    dire(journal, "info", "Publication en cours, cela peut prendre une minute…");
+    try {
+      // Corps en texte simple : Google Apps Script n'accepte pas la requête préalable CORS
+      const r = await fetch(url, { method: "POST", body: JSON.stringify({ cle, cible: test && off ? "les_deux" : off ? "officiel" : "test" }) });
+      const bilan = await r.json();
+      dire(journal, bilan.ok ? "ok" : "err", bilan.lignes.map(esc).join("<br>"));
+    } catch (e) {
+      dire(journal, "err", "Pas de réponse lisible du script Google. Vérifier le mail de résultat avant de recommencer.");
+    }
+    bouton.disabled = false;
+  });
+}
+
 /* ---------- Interface ---------- */
 function brancher(id, preparer) {
   const carte = $(id), zone = $(".drop", carte), champ = $("input[type=file]", carte), res = $(".res", carte);
@@ -348,7 +502,11 @@ function charger(src) {
         dire(etat, "ok", "Connecté en admin : " + esc(user.email));
         $("#outils").classList.remove("hidden");
         brancher("#c-drive", preparerDrive);
+        brancherDirect(String(doc.data().roborockUrl || "").trim(), String(doc.data().roborockCle || "").trim());
         brancher("#c-bom", preparerBom);
+        brancher("#c-rr-docs", preparerRR("Roborock/FRoborock - Docs RR - FNAC DARTY - Suivi ajout.xlsx", "Roborock_docs", lireDocsRR));
+        brancher("#c-rr-bom", preparerRR("Roborock/Service BoM-CE-FnacDarty.xlsx", "Roborock_BoM", lireBomRR));
+        brancher("#c-rr-cal", preparerRR("Roborock/FR-FD-Calibration.xlsx", "Roborock_calibrage", lireCalibrageRR));
       } catch (e) {
         if (e.code === "permission-denied")
           dire(etat, "err", "Accès réservé aux administrateurs.<br>Compte : " + esc(user.email) + "<br>Identifiant (UID) : <b>" + esc(user.uid) + "</b>");
