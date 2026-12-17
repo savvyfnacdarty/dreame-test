@@ -1,7 +1,7 @@
 {
  "source": "https://docs.google.com/spreadsheets/d/15u69yfrqn3HqEwoemv8_UUgd-74wPeFdJhsD0YMc4dQ/edit",
  "sheetId": "15u69yfrqn3HqEwoemv8_UUgd-74wPeFdJhsD0YMc4dQ",
- "generated": "2026-12-11",
+ "generated": "2026-12-17",
  "families": [
   {
    "name": "Robot Vacuum",
@@ -1532,6 +1532,7 @@
       "R9540L",
       "R9540A",
       "R9540Y",
+      "R9540D",
       "R97405",
       "R97406"
      ],
