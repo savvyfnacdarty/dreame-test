@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="auth-guard.js"></script>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<script src="confidentialite.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administration — HUB Drive constructeurs</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:#F3F4F6;color:#111827}
+.fdtop{background:#D4151B;padding:8px 20px;display:flex;align-items:center;gap:12px}
+.fdtop a{color:#fff;text-decoration:none;font-weight:700;font-size:13px}
+.fdtop img{height:28px;background:#fff;padding:4px 8px;border-radius:5px}
+.fdtop-right{margin-left:auto}
+main{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin-bottom:4px}
+.sub{color:#6B7280;font-size:14px;margin-bottom:18px}
+.card{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px;margin-bottom:14px}
+.card h2{font-size:16px;margin-bottom:6px}
+.card p{font-size:13px;color:#6B7280;margin-bottom:12px;line-height:1.5}
+.drop{display:block;border:2px dashed #D1D5DB;border-radius:10px;padding:20px;text-align:center;cursor:pointer;font-size:13px;color:#6B7280}
+.drop.over{border-color:#2669C2;background:#EAF1FB}
+.drop input{display:none}
+.res{margin-top:12px;font-size:13px;line-height:1.7;border-radius:8px;padding:10px 14px}
+.res:empty{display:none}
+#etat{margin-bottom:14px}
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534}
+.warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+.err{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
+.info{background:#EAF1FB;border:1px solid #C4D9F4;color:#1B4E97}
+.pub{margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:14px}
+button{padding:9px 20px;background:#2669C2;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="fdtop">
+  <a href="index.html">&larr; HUB Drive Constructeurs</a>
+  <div class="fdtop-right"></div>
+</div>
+<main>
+  <h1>Administration</h1>
+  <p class="sub">Mises à jour Dreame : déposer le fichier, contrôler les chiffres, publier.</p>
+  <div id="etat" class="res info">Vérification de vos droits…</div>
+
+  <div id="outils" class="hidden">
+    <section class="card" id="c-drive">
+      <h2>1. Export Drive</h2>
+      <p>Fichier <b>Export_GEM_TV_Drive.xlsx</b> joint au mail « Extraction Drive terminée » du lundi.</p>
+      <label class="drop">Glisser le .xlsx ici ou cliquer pour le choisir<input type="file" accept=".xlsx"></label>
+      <div class="res"></div>
+      <div class="pub hidden">
+        <label><input type="checkbox" class="test" checked> Hub test</label>
+        <label><input type="checkbox" class="off"> Hub officiel</label>
+        <label class="force hidden"><input type="checkbox" class="forcer"> Publier malgré l'alerte</label>
+        <button>Publier</button>
+      </div>
+      <div class="res journal"></div>
+    </section>
+
+    <section class="card" id="c-bom">
+      <h2>2. Recherche BOM</h2>
+      <p>Ouvrir le <a href="https://docs.google.com/spreadsheets/d/15u69yfrqn3HqEwoemv8_UUgd-74wPeFdJhsD0YMc4dQ/edit" target="_blank" rel="noopener">Google Sheet BOM Quick Lookup</a>, puis <b>Fichier → Télécharger → Page web (.zip)</b>.</p>
+      <label class="drop">Glisser le .zip ici ou cliquer pour le choisir<input type="file" accept=".zip"></label>
+      <div class="res"></div>
+      <div class="pub hidden">
+        <label><input type="checkbox" class="test" checked> Hub test</label>
+        <label><input type="checkbox" class="off"> Hub officiel</label>
+        <label class="force hidden"><input type="checkbox" class="forcer"> Publier malgré l'alerte</label>
+        <button>Publier</button>
+      </div>
+      <div class="res journal"></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const DEPOTS = { test: "savvyfnacdarty/dreame-test", off: "savvyfnacdarty/HUB_drive_constructeurs" };
+const NOMS = { test: "Hub test", off: "Hub officiel" };
+const REL_DRIVE = "dreame_sav/Export_GEM_TV_Drive.xlsx";
+const REL_BOM = "dreame_sav/data/bom_lookup.json";
+const BULLETINS = "After-sales information/TIPS/Technical notification2";
+const EXCLUS = ["After-sales information/Robot Vacuums_扫地机/【P2008】F9/未命名文件夹"];
+const BAISSE_MAX = 0.20;
+const SHEET_ID = "15u69yfrqn3HqEwoemv8_UUgd-74wPeFdJhsD0YMc4dQ";
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/edit";
+let JETON = null;
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function dire(el, type, html) { el.className = el.className.replace(/ (ok|warn|err|info)\b/g, "") + " " + type; el.innerHTML = html; }
+
+/* ---------- GitHub ---------- */
+async function api(depot, chemin, options = {}, accept = "application/vnd.github+json") {
+  const r = await fetch("https://api.github.com/repos/" + depot + chemin, Object.assign({ cache: "no-store" }, options, {
+    headers: { Authorization: "Bearer " + JETON, Accept: accept, "X-GitHub-Api-Version": "2022-11-28" }
+  }));
+  if (!r.ok) {
+    const e = new Error("GitHub a répondu " + r.status + (r.status === 401 ? " (jeton expiré ou invalide)" :
+      r.status === 403 || r.status === 404 ? " (le jeton n'a pas accès à ce dépôt ou au fichier)" :
+      r.status === 409 || r.status === 422 ? " (le fichier a changé entre-temps, réessayez)" : ""));
+    e.status = r.status; throw e;
+  }
+  return r;
+}
+async function lireEnLigne(depot, rel) {
+  await api(depot, "");                       // accès au dépôt : distingue « pas de droit » de « pas de fichier »
+  try {
+    const meta = await (await api(depot, "/contents/" + rel + "?ref=main", {}, "application/vnd.github.object+json")).json();
+    const brut = await (await api(depot, "/contents/" + rel + "?ref=main", {}, "application/vnd.github.raw+json")).arrayBuffer();
+    return { sha: meta.sha, octets: new Uint8Array(brut) };
+  } catch (e) { if (e.status === 404) return { sha: null, octets: null }; throw e; }
+}
+async function shaGit(octets) {
+  const tete = new TextEncoder().encode("blob " + octets.length + "\0");
+  const tout = new Uint8Array(tete.length + octets.length);
+  tout.set(tete); tout.set(octets, tete.length);
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-1", tout))].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function base64(octets) {
+  let s = "";
+  for (let i = 0; i < octets.length; i += 0x8000) s += String.fromCharCode.apply(null, octets.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function envoyer(depot, rel, octets, message) {
+  const { sha } = await lireEnLigne(depot, rel);
+  if (sha === await shaGit(octets)) return false;
+  await api(depot, "/contents/" + rel, { method: "PUT", body: JSON.stringify({ message, content: base64(octets), sha: sha || undefined, branch: "main" }) });
+  return true;
+}
+
+/* ---------- Export Drive (mêmes contrôles que _outils/maj_dreame.py) ---------- */
+function lignesDe(wb, nom) {
+  return wb.Sheets[nom] ? XLSX.utils.sheet_to_json(wb.Sheets[nom], { header: 1, blankrows: false, defval: "" }) : [];
+}
+function analyser(octets) {
+  const wb = XLSX.read(octets, { type: "array" });
+  const tout = lignesDe(wb, "Export");
+  if (!tout.length) throw new Error("Pas d'onglet « Export » : ce n'est pas le bon fichier.");
+  if (tout[0].slice(0, 4).join("|") !== "Chemin|Nom|Type|Lien") throw new Error("Colonnes inattendues dans l'onglet « Export ».");
+  const lignes = tout.slice(1).map(l => [0, 1, 2, 3].map(i => String(l[i] ?? "")));
+  return {
+    entete: tout[0].slice(0, 4), donnees: lignes,
+    lignes: lignes.length,
+    bulletins: lignes.filter(l => l[0] === BULLETINS && l[2] === "Fichier").length,
+    attente: lignesDe(wb, "_export_queue").length,
+    sautes: Math.max(0, lignesDe(wb, "_export_skips").length - 1)
+  };
+}
+function nettoyer(octets, a) {
+  const gardees = a.donnees.filter(l => {
+    const complet = (l[0] + "/" + l[1]).replace(/^\/+/, "");
+    return !EXCLUS.some(e => complet === e || complet.startsWith(e + "/"));
+  });
+  const retirees = a.donnees.length - gardees.length;
+  if (!retirees) return { octets, retirees };
+  // Classeur réécrit en entier : aucun nom ni lien retiré ne reste dedans
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([a.entete, ...gardees].map(l => l.map(v => v === "" ? null : v))), "Export");
+  return { octets: new Uint8Array(XLSX.write(wb, { type: "array", bookType: "xlsx", compression: true })), retirees };
+}
+async function preparerDrive(fichier) {
+  let octets = new Uint8Array(await fichier.arrayBuffer());
+  let neuf = analyser(octets);
+  if (neuf.attente) throw new Error("L'export Google n'était pas terminé. Attendre le mail « Extraction Drive terminée » puis retélécharger.");
+  const net = nettoyer(octets, neuf);
+  const sautes = neuf.sautes;
+  if (net.retirees) { octets = net.octets; neuf = analyser(octets); }
+  const ligne = await lireEnLigne(DEPOTS.off, REL_DRIVE);
+  const ancien = ligne.octets ? analyser(ligne.octets) : null;
+  const avant = k => ancien ? " (hub officiel : " + ancien[k] + ")" : "";
+  const alerte = !neuf.lignes || !neuf.bulletins || !!(ancien && neuf.lignes < ancien.lignes * (1 - BAISSE_MAX));
+  return {
+    octets, alerte, prefixe: "Export_GEM_TV_Drive", rel: REL_DRIVE,
+    resume: "Lignes : <b>" + neuf.lignes + "</b>" + avant("lignes") +
+      "<br>Bulletins de service : <b>" + neuf.bulletins + "</b>" + avant("bulletins") +
+      (net.retirees ? "<br>Dossier exclu : " + net.retirees + " ligne(s) retirée(s) avant publication." : "") +
+      (sautes ? "<br>Attention : " + sautes + " dossier(s) inaccessible(s) au script Google." : "") +
+      (alerte ? "<br><b>Alerte : le contenu a fortement diminué ou les bulletins manquent.</b>" : "")
+  };
+}
+
+/* ---------- Recherche BOM (même conversion que bom_lookup.html et _outils/maj_bom.py) ---------- */
+function lien(u) {
+  try { const p = new URL(u); if (p.hostname.endsWith("google.com") && p.pathname === "/url") return p.searchParams.get("q") || u; } catch (e) {}
+  return u;
+}
+function cellItems(td) {
+  const items = []; let buf = [];
+  const flush = () => { const s = buf.join("").replace(/\s+/g, " ").trim(); if (s) items.push({ t: s, u: null }); buf = []; };
+  const walk = node => node.childNodes.forEach(ch => {
+    if (ch.nodeType === 3) { buf.push(ch.nodeValue); return; }
+    if (ch.nodeType !== 1) return;
+    const tag = ch.tagName.toLowerCase();
+    if (tag === "br") flush();
+    else if (tag === "a" && ch.getAttribute("href")) { flush(); const t = ch.textContent.replace(/\s+/g, " ").trim(); if (t) items.push({ t, u: lien(ch.getAttribute("href")) }); }
+    else if (tag !== "svg" && tag !== "script" && tag !== "style") walk(ch);
+  });
+  walk(td); flush(); return items;
+}
+function gridRows(table) {
+  const grid = [], spans = new Map();
+  [...table.querySelectorAll("tr")].forEach((tr, r) => {
+    const row = []; let c = 0;
+    const reports = () => { while (spans.has(r + "," + c)) { row.push(spans.get(r + "," + c)); spans.delete(r + "," + c); c++; } };
+    [...tr.children].filter(x => /^(td|th)$/i.test(x.tagName) && !x.classList.contains("row-headers-background")).forEach(td => {
+      reports();
+      const rs = +td.getAttribute("rowspan") || 1, cs = +td.getAttribute("colspan") || 1;
+      row.push(td);
+      for (let dr = 0; dr < rs; dr++) for (let dc = 0; dc < cs; dc++) if (dr || dc) spans.set((r + dr) + "," + (c + dc), td);
+      c += cs;
+    });
+    reports();
+    grid.push(row);
+  });
+  return grid;
+}
+function parseSheet(name, html) {
+  const table = new DOMParser().parseFromString(html, "text/html").querySelector("table");
+  if (!table) return null;
+  const rows = gridRows(table);
+  const txtOf = td => td ? td.textContent.replace(/\s+/g, " ").trim() : "";
+  const hdrI = rows.findIndex(r => r.some(td => txtOf(td).toLowerCase() === "model"));
+  if (hdrI < 0) return null;
+  const headers = rows[hdrI].map(td => txtOf(td).toLowerCase());
+  const col = (...names) => { for (const n of names) { const i = headers.findIndex(h => h.startsWith(n)); if (i >= 0) return i; } return -1; };
+  const ci = { no: col("no"), brand: col("brand"), cat: col("catagory", "category"), model: col("model"), project: col("project"), bom: col("bom"), repair: col("repair"), notif: col("technical") };
+  const known = new Set(Object.values(ci).filter(v => v >= 0));
+  const fam = { name, general: { bom: [], repair: [], notif: [], extra: [] }, rows: [] };
+  let prev = null;
+  for (const r of rows.slice(hdrI + 1)) {
+    const td = k => ci[k] >= 0 ? r[ci[k]] : null;
+    const txt = k => txtOf(td(k));
+    const lines = k => { const c = td(k); if (!c) return []; const clone = c.cloneNode(true); clone.querySelectorAll("br").forEach(b => b.replaceWith("\n")); return clone.textContent.split("\n").map(s => s.replace(/\s+/g, " ").trim()).filter(Boolean); };
+    const items = k => td(k) ? cellItems(td(k)) : [];
+    const model = txt("model"), project = lines("project");
+    const extra = []; r.forEach((c, i) => { if (!known.has(i) && c) extra.push(...cellItems(c).filter(x => x.u)); });
+    if (model.toUpperCase() === "ALL" || (!model && project[0] && project[0].toUpperCase() === "ALL")) {
+      fam.general = { bom: items("bom"), repair: items("repair"), notif: items("notif"), extra }; continue;
+    }
+    const bom = items("bom"), repair = items("repair"), notif = items("notif");
+    if (!model && !project.length && !bom.length && !repair.length && !notif.length) continue;
+    const row = { no: txt("no"), brand: txt("brand"), cat: txt("cat"), model: lines("model"), project, bom, repair, notif, extra };
+    if (!row.model.length && prev) { row.model = [...prev.model]; row.cont = true; }
+    fam.rows.push(row); prev = row;
+  }
+  return fam;
+}
+async function convertirBom(fichier) {
+  const zip = await JSZip.loadAsync(fichier);
+  const familles = [];
+  for (const n of Object.keys(zip.files).filter(n => /\.html?$/i.test(n) && !zip.files[n].dir)) {
+    const f = parseSheet(n.replace(/^.*\//, "").replace(/\.html?$/i, ""), await zip.files[n].async("string"));
+    if (f) familles.push(f);
+  }
+  if (!familles.length) throw new Error("Aucun onglet reconnu : il faut l'export « Page web (.zip) » du Google Sheet BOM Quick Lookup.");
+  const jour = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
+  return { source: SHEET_URL, sheetId: SHEET_ID, generated: jour, families: familles };
+}
+async function preparerBom(fichier) {
+  const neuf = await convertirBom(fichier);
+  const ligne = await lireEnLigne(DEPOTS.off, REL_BOM);
+  const ancien = ligne.octets ? JSON.parse(new TextDecoder().decode(ligne.octets)) : null;
+  const compter = d => Object.fromEntries((d ? d.families : []).map(f => [f.name, f.rows.length]));
+  const apres = compter(neuf), avant = compter(ancien);
+  const somme = o => Object.values(o).reduce((a, b) => a + b, 0);
+  const noms = [...new Set([...Object.keys(apres), ...Object.keys(avant)])];
+  const alerte = !somme(apres) || Object.keys(avant).some(n => !(n in apres)) || somme(apres) < somme(avant) * (1 - BAISSE_MAX);
+  // Contenu identique : on garde le fichier en ligne tel quel (la date seule ne justifie pas un envoi)
+  const identique = ancien && JSON.stringify(ancien.families) === JSON.stringify(neuf.families);
+  return {
+    octets: identique ? ligne.octets : new TextEncoder().encode(JSON.stringify(neuf, null, 1)),
+    alerte, prefixe: "bom_lookup", rel: REL_BOM,
+    resume: noms.map(n => esc(n) + " : <b>" + (apres[n] || 0) + "</b>" + (ancien ? " (hub officiel : " + (avant[n] || 0) + ")" : "")).join("<br>") +
+      "<br>Total : <b>" + somme(apres) + "</b> produits" +
+      (identique ? "<br>Aucun changement par rapport au hub officiel." : "") +
+      (alerte ? "<br><b>Alerte : des onglets ou beaucoup de produits manquent.</b>" : "")
+  };
+}
+
+/* ---------- Interface ---------- */
+function brancher(id, preparer) {
+  const carte = $(id), zone = $(".drop", carte), champ = $("input[type=file]", carte), res = $(".res", carte);
+  const pub = $(".pub", carte), journal = $(".journal", carte), bouton = $("button", carte);
+  let pret = null, tour = 0;
+  async function lire(fichier) {
+    const moi = ++tour;
+    pret = null; pub.classList.add("hidden"); journal.innerHTML = "";
+    dire(res, "info", "Contrôle de " + esc(fichier.name) + "…");
+    try {
+      const p = await preparer(fichier);
+      if (moi !== tour) return;
+      pret = p;
+      dire(res, p.alerte ? "warn" : "ok", p.resume);
+      $(".force", pub).classList.toggle("hidden", !p.alerte);
+      $(".forcer", pub).checked = false;
+      $(".off", pub).checked = false;
+      pub.classList.remove("hidden");
+    } catch (e) { if (moi === tour) dire(res, "err", esc(e.message || e)); }
+  }
+  champ.addEventListener("change", () => { if (champ.files[0]) lire(champ.files[0]); champ.value = ""; });
+  zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("over"); });
+  zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+  zone.addEventListener("drop", e => { e.preventDefault(); zone.classList.remove("over"); if (e.dataTransfer.files[0]) lire(e.dataTransfer.files[0]); });
+  bouton.addEventListener("click", async () => {
+    const cibles = ["test", "off"].filter(c => $("." + c, pub).checked);
+    if (!pret || !cibles.length) return dire(journal, "warn", "Cocher au moins un hub.");
+    if (pret.alerte && !$(".forcer", pub).checked) return dire(journal, "warn", "Cocher « Publier malgré l'alerte » pour continuer.");
+    if (cibles.includes("off") && !confirm("Publier sur le hub OFFICIEL ?")) return;
+    bouton.disabled = true;
+    const jour = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris" }).format(new Date()).replace(/\//g, "");
+    const qui = firebase.auth().currentUser.email;
+    const lignes = []; let erreur = false;
+    for (const c of cibles) {
+      dire(journal, "info", [...lignes, NOMS[c] + " : envoi…"].join("<br>"));
+      try {
+        const envoye = await envoyer(DEPOTS[c], pret.rel, pret.octets, pret.prefixe + "_" + jour + " (admin : " + qui + ")");
+        lignes.push(NOMS[c] + (envoye ? " : envoyé. Le site sera à jour dans quelques minutes." : " : a déjà ce fichier, rien à envoyer."));
+      } catch (e) { erreur = true; lignes.push(NOMS[c] + " : échec. " + esc(e.message)); }
+    }
+    dire(journal, erreur ? "err" : "ok", lignes.join("<br>"));
+    bouton.disabled = false;
+  });
+}
+
+function charger(src) {
+  return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error("Chargement impossible : " + src)); document.head.appendChild(s); });
+}
+(async function demarrer() {
+  const etat = $("#etat");
+  if (location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+    return dire(etat, "warn", "La page admin fonctionne seulement depuis le site en ligne, pas depuis le dossier du PC.");
+  try {
+    while (!(window.firebase && firebase.apps && firebase.apps.length)) await new Promise(r => setTimeout(r, 100));
+    await charger("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
+    firebase.auth().onAuthStateChanged(async user => {
+      if (!user || JETON) return;
+      try {
+        const doc = await firebase.firestore().doc("hubSecrets/github").get();
+        JETON = doc.exists && String(doc.data().token || "").trim();
+        if (!JETON) return dire(etat, "warn", "Accès admin reconnu, mais le jeton GitHub n'est pas encore enregistré (document hubSecrets/github, champ token).");
+        dire(etat, "ok", "Connecté en admin : " + esc(user.email));
+        $("#outils").classList.remove("hidden");
+        brancher("#c-drive", preparerDrive);
+        brancher("#c-bom", preparerBom);
+      } catch (e) {
+        if (e.code === "permission-denied")
+          dire(etat, "err", "Accès réservé aux administrateurs.<br>Compte : " + esc(user.email) + "<br>Identifiant (UID) : <b>" + esc(user.uid) + "</b>");
+        else dire(etat, "err", "Impossible de vérifier vos droits : " + esc(e.message));
+      }
+    });
+  } catch (e) { dire(etat, "err", esc(e.message)); }
+})();
+</script>
+</body>
+</html>
