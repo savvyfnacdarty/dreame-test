@@ -183,6 +183,7 @@
 </header>
 
 <section class="intro">
+  <p id="bonjour" style="display:none;font-size:1.6rem;font-weight:700;color:var(--rouge);margin:0 0 14px"></p>
   <h2>Accès aux Drive / SharePoint constructeurs</h2>
   <p>Cliquez sur le logo d'une marque pour accéder à son espace.</p>
 </section>
@@ -256,13 +257,26 @@
     if (++essais > 100) return clearInterval(attente);
     if (!(window.firebase && firebase.apps && firebase.apps.length)) return;
     clearInterval(attente);
+    // Message d'accueil : prénom tiré de l'adresse (jean-pierre.durand@… -> Jean-Pierre)
+    firebase.auth().onAuthStateChanged(function (user) {
+      if (!user || !user.email) return;
+      var prenom = user.email.split("@")[0].split(".")[0].toLowerCase()
+        .replace(/(^|-)([a-zà-ÿ])/g, function (m, sep, l) { return sep + l.toUpperCase(); });
+      var el = document.getElementById("bonjour");
+      el.textContent = "Bonjour " + prenom + " 👋";
+      el.style.display = "block";
+    });
     var s = document.createElement("script");
     s.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js";
     s.onload = function () {
       firebase.auth().onAuthStateChanged(function (user) {
         if (!user) return;
         firebase.firestore().doc("admins/" + user.uid).get().then(function (d) {
-          if (d.exists) document.getElementById("btn-admin").style.display = "inline-block";
+          if (!d.exists) return;
+          document.getElementById("btn-admin").style.display = "inline-block";
+          // Le champ « nom » du document admin, s'il est rempli, garde les accents
+          var nom = d.data().nom;
+          if (nom) document.getElementById("bonjour").textContent = "Bonjour " + nom + " 👋";
         }).catch(function () {});
       });
     };
