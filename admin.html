@@ -36,8 +36,8 @@ h1{font-size:22px;margin-bottom:4px}
 button{padding:9px 20px;background:#2669C2;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
 .hidden{display:none}
-#rr-direct{margin-top:16px;border-top:1px solid #E5E7EB;padding-top:14px}
-#rr-direct .ou{margin-bottom:0}
+.direct{margin-top:16px;border-top:1px solid #E5E7EB;padding-top:14px}
+.direct .ou{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -64,7 +64,16 @@ button:disabled{opacity:.45;cursor:default}
         <button>Publier</button>
       </div>
       <div class="res journal"></div>
-    </section>
+          <div class="direct" id="dreame-direct">
+        <p class="ou"><b>Ou sans fichier :</b> publier le dernier export du script Google.</p>
+        <div class="pub">
+          <label><input type="checkbox" class="d-test" checked> Hub test</label>
+          <label><input type="checkbox" class="d-off"> Hub officiel</label>
+          <button disabled>Publier le dernier export</button>
+        </div>
+        <div class="res d-journal"></div>
+      </div>
+</section>
 
     <section class="card" id="c-bom">
       <h2>2. Recherche BOM</h2>
@@ -93,7 +102,7 @@ button:disabled{opacity:.45;cursor:default}
         <button>Publier</button>
       </div>
       <div class="res journal"></div>
-          <div id="rr-direct">
+          <div class="direct" id="rr-direct">
         <p class="ou"><b>Ou sans fichier :</b> publier le dernier export du script Google.</p>
         <div class="pub">
           <label><input type="checkbox" class="d-test" checked> Hub test</label>
@@ -414,11 +423,12 @@ function preparerRR(rel, prefixe, lire) {
   };
 }
 
-/* ---------- Publication directe par le script Google Roborock ---------- */
-function brancherDirect(url, cle) {
-  const bloc = $("#rr-direct"), bouton = $("button", bloc), journal = $(".d-journal", bloc);
+/* ---------- Publication directe par les scripts Google ---------- */
+function brancherDirect(id, marque, donnees) {
+  const url = String(donnees[marque + "Url"] || "").trim(), cle = String(donnees[marque + "Cle"] || "").trim();
+  const bloc = $(id), bouton = $("button", bloc), journal = $(".d-journal", bloc);
   if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) || !cle)
-    return dire(journal, "info", "Pas encore configuré : ajouter les champs roborockUrl et roborockCle au document hubSecrets/github.");
+    return dire(journal, "info", "Pas encore configuré : ajouter les champs " + marque + "Url et " + marque + "Cle au document hubSecrets/github.");
   bouton.disabled = false;
   bouton.addEventListener("click", async () => {
     const test = $(".d-test", bloc).checked, off = $(".d-off", bloc).checked;
@@ -502,7 +512,8 @@ function charger(src) {
         dire(etat, "ok", "Connecté en admin : " + esc(user.email));
         $("#outils").classList.remove("hidden");
         brancher("#c-drive", preparerDrive);
-        brancherDirect(String(doc.data().roborockUrl || "").trim(), String(doc.data().roborockCle || "").trim());
+        brancherDirect("#dreame-direct", "dreame", doc.data());
+        brancherDirect("#rr-direct", "roborock", doc.data());
         brancher("#c-bom", preparerBom);
         brancher("#c-rr-docs", preparerRR("Roborock/FRoborock - Docs RR - FNAC DARTY - Suivi ajout.xlsx", "Roborock_docs", lireDocsRR));
         brancher("#c-rr-bom", preparerRR("Roborock/Service BoM-CE-FnacDarty.xlsx", "Roborock_BoM", lireBomRR));
